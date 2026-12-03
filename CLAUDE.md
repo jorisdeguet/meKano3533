@@ -36,7 +36,7 @@ Ce dépôt **public** documente les robots de l'équipe et sert de **site** (Git
 
 - Le futur contrôleur s'appelle **« SystemCore de Limelight »**. Il n'est pas fait par NI. Aujourd'hui, les robots sont sur roboRIO avec WPILib 2026.
 - Sur Lulu, les moteurs **1 à 4 sont des SPARK Flex** (Vortex) et les moteurs **5 à 8 des SPARK MAX** (NEO 550).
-- Le deuxième robot s'appelle **HankLeTank** (4 roues fixes, conduite différentielle). Lulu et HankLeTank ont sans doute les mêmes adresses : un seul allumé à la fois.
+- Le deuxième robot s'appelle **HankLeTank** (4 roues fixes, conduite différentielle). **Démonté le 2026-12-03** (pièces pour un autre projet) : sa page reste comme archive.
 - Manette F310 en **mode D** : les boutons 5 à 8 sont LB, RB, LT et RT.
 
 ## Secrets

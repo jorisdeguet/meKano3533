@@ -8,7 +8,7 @@ nav_order: 0
 
 **À lire en premier si on code.** Nos robots se programment tous en **Java** (ou en Blocks pour FTC). La langue est la même ; ce qui change, c'est la **bibliothèque** fournie par chaque compétition.
 
-| | **FTC (REV)** : DeDe | **FRC aujourd'hui** : Lulu, HankLeTank | **FRC bientôt** : SystemCore de Limelight |
+| | **FTC (REV)** : DeDe | **FRC aujourd'hui** : Lulu | **FRC bientôt** : SystemCore de Limelight |
 |---|---|---|---|
 | Contrôleur | Control Hub (Android) | roboRIO | SystemCore de Limelight |
 | Bibliothèque | **FTC SDK** (12.0 sur DeDe) | **WPILib 2026** | **WPILib 2027** |

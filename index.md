@@ -7,7 +7,7 @@ permalink: /
 # meKano 3533
 
 L'équipe a **trois robots** et deux programmes :
-- en FRC, **Lulu** (swerve) et **HankLeTank** (tank) ;
+- en FRC, **Lulu** (swerve), et **HankLeTank** (tank, démonté le 2026-12-03) ;
 - en FTC, **DeDe** (équipe 24698).
 
 Ce site rassemble tout ce qu'il faut pour s'y mettre : une page par robot, des tutoriels pas à pas, des simulateurs 3D et VR, et la liste des problèmes connus avec leur solution.
@@ -21,7 +21,7 @@ Nouveau ou nouvelle ? Commence par **[Je commence ici](commencer.md)**.
 |---|---|---|---|
 | **DeDe** | FTC (24698) | Control Hub REV, 4 moteurs, webcam C270. Code surtout en Blocks. Caméra et AprilTags ✅ le 2026-12-03 | [DeDe](robots/dede/index.md) |
 | **Lulu** | FRC (3533) | Swerve REV MAXSwerve, roboRIO, Limelight. Les 8 moteurs des roues répondent | [Lulu](robots/lulu/index.md) |
-| **HankLeTank** | FRC (3533) | 4 roues fixes, conduite « tank », roboRIO 2. Pas encore connecté | [HankLeTank](robots/hankletank/index.md) |
+| **HankLeTank** | FRC (3533) | 4 roues fixes, conduite « tank », roboRIO 2. **Démonté le 2026-12-03** pour un autre projet | [HankLeTank](robots/hankletank/index.md) |
 
 ## Par où passer
 

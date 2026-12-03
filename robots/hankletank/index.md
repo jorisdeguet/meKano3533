@@ -13,7 +13,7 @@ Châssis à **4 roues fixes** : aucune roue ne pivote. Il tourne **comme un tank
 - [Inventaire complet](inventaire.md) : tout ce qu'on a vu sur les photos du 2026-11-28, et ce qui est à corriger.
 
 {: .attention }
-**Pas encore connecté.** Tout vient des photos. Les « ? » de l'inventaire sont à confirmer à la première séance.
+**Démonté le 2026-12-03** : ses pièces servent à un autre projet. Il n'a jamais été connecté. Cette page reste comme archive : tout vient des photos du 2026-11-28, et la procédure ci-dessous resservira pour un prochain robot tank.
 
 ## Première connexion
 

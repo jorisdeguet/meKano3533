@@ -16,7 +16,7 @@ Les mots de passe Wi-Fi ne sont **jamais** sur ce site : ils sont dans le Teams 
 | Famille | Contrôleur | Pour coder, on se branche… | Le pilote parle au robot par… |
 |---|---|---|---|
 | **FTC (REV)** : DeDe | Control Hub | Plutôt en **USB** (câble USB-A → USB-C sur le Control Hub), ou sur son Wi-Fi | Le Wi-Fi du Control Hub, avec le **Driver Hub** |
-| **FRC** : Lulu, HankLeTank | roboRIO + radio | Plutôt en **Ethernet** (câble RJ45 sur la radio), ou sur le Wi-Fi de la radio | La radio : Wi-Fi à l'atelier, réseau du terrain en compétition |
+| **FRC** : Lulu (et HankLeTank, démonté) | roboRIO + radio | Plutôt en **Ethernet** (câble RJ45 sur la radio), ou sur le Wi-Fi de la radio | La radio : Wi-Fi à l'atelier, réseau du terrain en compétition |
 | **FRC, bientôt** | SystemCore de Limelight | **USB-C, Ethernet ou Wi-Fi intégré** : à confirmer quand on l'aura | Driver Station 2027 |
 
 Pourquoi pas l'USB en FRC ? Le roboRIO a bien un port USB-B, mais **macOS n'a pas son pilote**, et par l'USB on ne voit que le roboRIO, pas la Limelight. L'Ethernet marche partout et voit tout le robot.
@@ -33,14 +33,14 @@ Pourquoi pas l'USB en FRC ? Le roboRIO a bien un port USB-B, mais **macOS n'a pa
 ## DeDe (FTC, REV)
 
 ```mermaid
-flowchart LR
+flowchart TB
   PC["💻 Ordinateur<br/>REV Hardware Client 2<br/>ou navigateur"]
   CH["🟧 Control Hub (sur DeDe)<br/>crée le Wi-Fi « FTC-K4kY »<br/>192.168.43.1"]
   DH["🟩 Driver Hub<br/>INIT · START · STOP<br/>télémétrie, caméra"]
   MAN["🎮 Manettes"]
   ROB["⚙️ Moteurs, servos (fils)<br/>webcams (USB-A)<br/>IMU (dans le Hub)"]
   PC -- "A : câble USB-A → USB-C" --> CH
-  PC -. "B : Wi-Fi « FTC-K4kY »<br/>http://192.168.43.1:8080" .-> CH
+  PC -. "B : Wi-Fi « FTC-K4kY »<br/>adresse 192.168.43.1:8080" .-> CH
   CH <-. "Wi-Fi « FTC-K4kY »" .-> DH
   MAN -- "USB-A" --> DH
   CH --- ROB
@@ -53,7 +53,7 @@ flowchart LR
 ## Lulu (FRC, swerve)
 
 ```mermaid
-flowchart LR
+flowchart TB
   PC["💻 Ordinateur<br/>Driver Station, VS Code<br/>adresse 10.35.33.x"]
   MAN["🎮 Manette F310 (mode D)"]
   R["📡 Radio<br/>10.35.33.1<br/>Wi-Fi « 3533 »"]
@@ -72,8 +72,11 @@ Détails et problèmes : [page de Lulu](../robots/lulu/index.md#se-connecter). A
 
 ## HankLeTank (FRC, tank)
 
+{: .note }
+HankLeTank a été démonté le 2026-12-03. Le schéma reste valable pour tout robot FRC à roboRIO.
+
 ```mermaid
-flowchart LR
+flowchart TB
   PC["💻 Ordinateur<br/>Driver Station, VS Code<br/>adresse 10.35.33.x"]
   MAN["🎮 Manette F310 (mode D)"]
   R["📡 Radio OpenMesh<br/>10.35.33.1 (à vérifier)<br/>Wi-Fi : nom à noter"]

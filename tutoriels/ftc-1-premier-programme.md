@@ -68,7 +68,7 @@ flowchart LR
   CH["🟧 Control Hub<br/>192.168.43.1"]
   DH["🟩 Driver Hub"]
   PC -- "A : câble USB-A → USB-C<br/>+ REV Hardware Client 2 → Open Console<br/>(l'ordinateur garde Internet)" --> CH
-  PC -. "B : Wi-Fi « FTC-… » + navigateur<br/>http://192.168.43.1:8080<br/>(l'ordinateur perd Internet)" .-> CH
+  PC -. "B : Wi-Fi « FTC-… » + navigateur<br/>adresse 192.168.43.1:8080<br/>(l'ordinateur perd Internet)" .-> CH
   CH <-. "Wi-Fi du robot" .-> DH
 ```
 

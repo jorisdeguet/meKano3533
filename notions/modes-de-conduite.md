@@ -16,7 +16,7 @@ Un châssis capable de tout (mecanum, swerve) peut être piloté dans un mode si
 
 | Châssis | Roues | Avancer, reculer | Tourner sur place | **Glisser de côté** | Avancer de côté **en tournant** | Pousser, tenir sa place | Nos robots |
 |---|---|:-:|:-:|:-:|:-:|---|---|
-| **Roues fixes** (« tank », différentiel) | 4 ou 6 roues ordinaires, ou chenilles | ✅ | ✅ | ❌ | ❌ | ⭐⭐⭐ très fort, dur à pousser de côté | [HankLeTank](../robots/hankletank/index.md) |
+| **Roues fixes** (« tank », différentiel) | 4 ou 6 roues ordinaires, ou chenilles | ✅ | ✅ | ❌ | ❌ | ⭐⭐⭐ très fort, dur à pousser de côté | [HankLeTank](../robots/hankletank/index.md) (démonté le 2026-12-03) |
 | **Mecanum** | 4 roues à rouleaux à 45° | ✅ | ✅ | ✅ | ✅ | ⭐ facile à pousser, glisse un peu | [DeDe](../robots/dede/index.md) (programmes « MECANUM ») |
 | **Omni en X** (X-drive) | 4 roues omni montées en diagonale | ✅ | ✅ | ✅ | ✅ | ⭐ facile à pousser | — |
 | **H-drive** | Roues omni + 1 roue au milieu, en travers | ✅ | ✅ | ✅ (plus lent) | ✅ | ⭐⭐ | — |

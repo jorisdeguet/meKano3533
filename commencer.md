@@ -17,10 +17,10 @@ Bienvenue ! Choisis ton parcours. Chaque parcours tient en une ou deux séances.
 
 **À la fin, tu sais** te connecter au robot, compiler un programme, le lancer depuis le Driver Hub, lire la télémétrie et voir l'image de la caméra.
 
-## 🏁 Jeune en FRC (Lulu, HankLeTank)
+## 🏁 Jeune en FRC (Lulu)
 
 1. Lire le [guide jeune](guide/jeune.md) : le vocabulaire et les règles.
-2. Lire la page de [Lulu](robots/lulu/index.md) ou de [HankLeTank](robots/hankletank/index.md), et [comment on s'y branche](notions/connexions.md#lulu-frc-swerve).
+2. Lire la page de [Lulu](robots/lulu/index.md), et [comment on s'y branche](notions/connexions.md#lulu-frc-swerve).
 3. Conduire dans le [simulateur FRC](simulateurs/index.md), au clavier ou dans le casque.
 4. Avec un mentor : [tester les moteurs de Lulu](robots/lulu/tests_moteurs.md), robot sur cales.
 

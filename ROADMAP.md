@@ -80,6 +80,8 @@ L'équipe vise l'achat d'autres caméras Limelight. Pistes (plusieurs Limelight,
 
 ## HankLeTank (châssis « tank »)
 
+**Démonté le 2026-12-03** : les pièces servent à un autre projet. Le plan ci-dessous est en pause ; il resservira pour un prochain robot tank.
+
 4 roues fixes, conduite différentielle, roboRIO 2, PDP CTRE, 4 SPARK MAX. Documenté le 2026-11-28 d'après des photos : voir l'[inventaire](robots/hankletank/inventaire.md) et le [schéma](robots/hankletank/schema/index.html).
 
 ### Étape 1, connexion (prochaine session)

@@ -32,3 +32,6 @@ details[open] > summary { margin-bottom: 0.5rem; }
   background: #f5f6fa;
   border-radius: 6px;
 }
+code.language-mermaid, pre:has(> code.language-mermaid) { background: transparent; }
+.theme-sombre code.language-mermaid,
+.theme-sombre pre:has(> code.language-mermaid) { background: #f5f6fa !important; }
