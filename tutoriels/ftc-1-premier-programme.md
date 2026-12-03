@@ -13,20 +13,23 @@ nav_order: 1
 - un **Driver Hub** REV appairé au robot ;
 - un ordinateur (Mac, Windows, Chromebook) avec un navigateur.
 
-Rien à installer.
+Rien à installer pour la méthode B ; REV Hardware Client 2 pour la méthode A.
 
 **Durée** : 30 minutes.
 
 ## Comment ça marche
 
+```mermaid
+flowchart LR
+  PC["💻 Ordinateur<br/>REV Hardware Client 2<br/>ou navigateur"]
+  CH["🟧 Control Hub (sur le robot)<br/>192.168.43.1<br/>garde et compile le code<br/>fait tourner l'OpMode"]
+  DH["🟩 Driver Hub<br/>choisir l'OpMode, INIT, START<br/>lire la télémétrie"]
+  PC -- "A : câble USB-A → USB-C" --> CH
+  PC -. "B : Wi-Fi du robot (FTC-…)" .-> CH
+  CH <-. "Wi-Fi du robot" .-> DH
 ```
-Ordinateur ──Wi-Fi du robot──► Control Hub (192.168.43.1)
- navigateur                     - garde le code et le compile (OnBot Java, Blocks)
-                                - fait tourner l'OpMode
-                                      │ Wi-Fi
-                                      ▼
-                                Driver Hub : choisir l'OpMode, INIT, START, lire la télémétrie
-```
+
+Tous les schémas de connexion, robot par robot : [Connexions](../notions/connexions.md).
 
 - Le **Control Hub** est le cerveau du robot. Il crée son propre réseau Wi-Fi.
 - Le **code** s'écrit dans un navigateur, sur une page servie par le Control Hub : la **Robot Controller Console**.
@@ -55,44 +58,82 @@ Ordinateur ──Wi-Fi du robot──► Control Hub (192.168.43.1)
 
 </details>
 
-## Étape 2 : mettre l'ordinateur sur le Wi-Fi du robot
+## Étape 2 : relier l'ordinateur au Control Hub
 
-**Pourquoi** : la console n'est joignable que depuis le réseau du robot.
+**Pourquoi** : la console du robot, où l'on écrit le code, est servie par le Control Hub. Il y a deux façons de la joindre.
+
+```mermaid
+flowchart LR
+  PC["💻 Ordinateur"]
+  CH["🟧 Control Hub<br/>192.168.43.1"]
+  DH["🟩 Driver Hub"]
+  PC -- "A : câble USB-A → USB-C<br/>+ REV Hardware Client 2 → Open Console<br/>(l'ordinateur garde Internet)" --> CH
+  PC -. "B : Wi-Fi « FTC-… » + navigateur<br/>http://192.168.43.1:8080<br/>(l'ordinateur perd Internet)" .-> CH
+  CH <-. "Wi-Fi du robot" .-> DH
+```
+
+| | **A. Câble + REV Hardware Client** (méthode d'Isaac, recommandée par REV) | **B. Wi-Fi du robot** |
+|---|---|---|
+| Il faut | Un câble USB-A → USB-C (REV-11-1232) et **REV Hardware Client 2** installé | Rien d'autre qu'un navigateur |
+| L'ordinateur garde Internet | ✅ | ❌ |
+| Sert aussi à mettre à jour les hubs | ✅ | ❌ |
+
+### Méthode A : câble USB et REV Hardware Client
+
+1. Installer **REV Hardware Client 2** (une fois, à la maison) : <https://rhc2.revrobotics.com/download/download.html>. Windows 10 ou 11, macOS 15 ou plus, ou Linux.
+2. Brancher le câble entre l'ordinateur et le port **USB-C du Control Hub**, robot allumé.
+3. Ouvrir REV Hardware Client 2. Le Control Hub apparaît dans **Connected Devices** (onglet Hardware) : le choisir.
+4. Sous **Program & Manage**, cliquer **Open Console**. La console s'ouvre : passer à l'étape 3.
+
+<details markdown="block">
+<summary>😕 Ça marche pas ? (méthode A)</summary>
+
+| Ce que je vois | Pourquoi | Quoi faire |
+|---|---|---|
+| Aucun appareil dans REV Hardware Client | Câble qui ne fait que charger, ou branché sur un hub ou sur le port de charge d'un dock | Un câble de données, branché directement sur l'ordinateur |
+| On voit le **Driver Hub**, pas le Control Hub | Le câble est sur le Driver Hub : d'après la doc REV, on peut alors le mettre à jour, mais pas ouvrir la console du robot | Brancher le câble sur le **Control Hub** (ou passer par la méthode B) |
+| Le Control Hub apparaît, mais pas de bouton « Open Console » | Application Robot Controller arrêtée, ou trop ancienne | Attendre la fin du démarrage ; mettre à jour le Control Hub depuis REV Hardware Client |
+| REV Hardware Client refuse les appareils | Le logiciel demande un firmware récent (26.x ou plus) | Faire la mise à jour proposée, à la maison (il faut Internet) |
+| Ne s'installe pas sur Mac | macOS plus ancien que 15 | Méthode B, ou un autre ordinateur |
+
+</details>
+
+### Méthode B : le Wi-Fi du robot
 
 1. Trouver le nom du réseau : il est en haut du Driver Hub (`Network: …`).
 2. Le **mot de passe** est dans le Teams de l'équipe. On le trouve aussi sur le Driver Hub (⋮ → **Program & Manage**) ou sur l'étiquette du Control Hub.
 3. Sur l'ordinateur : menu Wi-Fi → ce réseau.
+4. Dans le navigateur, ouvrir <http://192.168.43.1:8080>.
 
 **Ça a marché si** l'ordinateur est connecté, avec la mention « pas d'Internet ». C'est normal : le robot ne donne pas Internet.
 
 <details markdown="block">
-<summary>😕 Ça marche pas ?</summary>
+<summary>😕 Ça marche pas ? (méthode B)</summary>
 
 | Ce que je vois | Pourquoi | Quoi faire |
 |---|---|---|
 | Le réseau n'apparaît pas | Le Control Hub est éteint, ou c'est un réseau 5 GHz que l'ordinateur ne voit pas | Vérifier le Driver Hub ; s'approcher du robot |
 | L'ordinateur se reconnecte tout seul à un autre réseau | Il préfère un réseau qui a Internet | Désactiver la connexion automatique de l'autre réseau, le temps de la séance |
-| On ne veut pas perdre Internet | — | Plan B par le Driver Hub en USB-C : voir la [page de DeDe](../robots/dede/index.md#se-connecter) |
+| La page ne charge pas | L'ordinateur n'est pas sur le Wi-Fi du robot | Vérifier le Wi-Fi de l'ordinateur |
+| Le navigateur cherche sur Internet | `https://` au lieu de `http://`, ou adresse mal tapée | Taper exactement `http://192.168.43.1:8080` |
 
 </details>
 
-## Étape 3 : ouvrir la console du robot
+## Étape 3 : la console du robot
 
 **Pourquoi** : c'est là qu'on écrit et compile le code.
 
-1. Dans le navigateur, ouvrir <http://192.168.43.1:8080>.
-2. On voit la **Robot Controller Console**, avec les onglets **Blocks**, **OnBot Java** et **Manage**.
+On voit la **Robot Controller Console**, avec les onglets **Blocks**, **OnBot Java** et **Manage** en haut.
 
-**Ça a marché si** la page s'affiche.
+**Ça a marché si** la page s'affiche avec ces onglets.
 
 <details markdown="block">
 <summary>😕 Ça marche pas ?</summary>
 
 | Ce que je vois | Pourquoi | Quoi faire |
 |---|---|---|
-| La page ne charge pas | L'ordinateur n'est pas sur le Wi-Fi du robot (étape 2) | Vérifier le Wi-Fi de l'ordinateur |
-| Le navigateur cherche sur Internet | `https://` au lieu de `http://`, ou adresse mal tapée | Taper exactement `http://192.168.43.1:8080` |
 | Page blanche dans un vieux navigateur | Navigateur trop ancien | Chrome, Edge, Firefox ou Safari à jour |
+| La page se fige | Le robot a été éteint, ou le câble a bougé | Rebrancher, puis recharger la page |
 
 </details>
 
@@ -132,6 +173,7 @@ public class Bonjour extends LinearOpMode {
 - `@TeleOp(name = …)` : le nom affiché dans la liste du Driver Hub.
 - `waitForStart()` : le programme attend qu'on appuie sur START.
 - `telemetry` : le texte envoyé au Driver Hub.
+- `while (opModeIsActive())` : **la boucle du robot**, qui tourne environ 50 fois par seconde. Voir [La boucle du robot](../notions/boucle-robot.md).
 
 ⚠️ Le nom de la classe (`Bonjour`) doit être **exactement** le nom du fichier.
 

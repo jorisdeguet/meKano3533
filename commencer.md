@@ -9,7 +9,7 @@ Bienvenue ! Choisis ton parcours. Chaque parcours tient en une ou deux séances.
 
 ## 🤖 Jeune en FTC (DeDe, Control Hub REV)
 
-1. Lire la [page de DeDe](robots/dede/index.md) : le matériel et ce qu'il y a dessus.
+1. Lire la [page de DeDe](robots/dede/index.md) : le matériel et ce qu'il y a dessus. Puis [comment on s'y branche](notions/connexions.md#dede-ftc-rev).
 2. [Tutoriel 1 : mettre un premier programme sur le Control Hub](tutoriels/ftc-1-premier-programme.md).
 3. [Tutoriel 2 : brancher une caméra et lire un AprilTag](tutoriels/ftc-2-camera-apriltag.md).
 4. [Tutoriel 3 : à quoi ressemblent les fichiers Blocks](tutoriels/ftc-3-fichiers-blocks.md).
@@ -20,16 +20,18 @@ Bienvenue ! Choisis ton parcours. Chaque parcours tient en une ou deux séances.
 ## 🏁 Jeune en FRC (Lulu, HankLeTank)
 
 1. Lire le [guide jeune](guide/jeune.md) : le vocabulaire et les règles.
-2. Lire la page de [Lulu](robots/lulu/index.md) ou de [HankLeTank](robots/hankletank/index.md).
+2. Lire la page de [Lulu](robots/lulu/index.md) ou de [HankLeTank](robots/hankletank/index.md), et [comment on s'y branche](notions/connexions.md#lulu-frc-swerve).
 3. Conduire dans le [simulateur FRC](simulateurs/index.md), au clavier ou dans le casque.
 4. Avec un mentor : [tester les moteurs de Lulu](robots/lulu/tests_moteurs.md), robot sur cales.
 
 ## 💻 Codeur
 
-1. Le [guide codeur](guide/codeur.md) : les outils à installer.
-2. Le [workflow](WORKFLOW.md) : cloner, coder, déployer, committer.
-3. Les [exemples de code FRC](exemples/README.md) et le [code FTC du dépôt](ftc/README.md).
-4. Le [code Java simulé](labo-vr/ftc/README.md) : écrire un OpMode et le voir rouler dans le simulateur.
+1. [Le code des robots](notions/code-des-robots.md) : FTC (Blocks, Java), roboRIO et SystemCore, ce qui se ressemble. **À lire en premier.**
+2. [La boucle du robot](notions/boucle-robot.md), les [connexions](notions/connexions.md) et les [modes de conduite](notions/modes-de-conduite.md).
+3. Le [guide codeur](guide/codeur.md) : les outils à installer.
+4. Le [workflow](WORKFLOW.md) : cloner, coder, déployer, committer.
+5. Les [exemples de code FRC](exemples/README.md) et le [code FTC du dépôt](ftc/README.md).
+6. Le [code Java simulé](labo-vr/ftc/README.md) : écrire un OpMode et le voir rouler dans le simulateur.
 
 ## 🧭 Mentor
 

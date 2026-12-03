@@ -22,11 +22,7 @@ Châssis **swerve REV MAXSwerve** : chaque roue tourne sur elle-même, le robot 
 | Réseau | Radio `10.35.33.1`, roboRIO `10.35.33.2` |
 | Ancien code 2026 | `MAXSwerve-Java-Code 2026.jar` sur le roboRIO. L'intake et le shooter ont été démontés |
 
-```
-Ordinateur / Driver Station ──Ethernet ou Wi-Fi──► Radio 10.35.33.1 (2 ports)
-                                   ├── roboRIO 10.35.33.2 ──CAN──► 8 contrôleurs de roues + Pigeon 2 (10) + PDH
-                                   └── Limelight 10.35.33.52
-```
+Schéma complet, avec les câbles : [Connexions → Lulu](../../notions/connexions.md#lulu-frc-swerve).
 
 ## Se connecter
 

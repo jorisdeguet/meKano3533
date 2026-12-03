@@ -18,12 +18,13 @@ nav_order: 2
 
 ## Comment ça marche
 
-```
-webcam USB ──► Control Hub ──────────────► Driver Hub
-               - configuration     Wi-Fi   - choisir l'OpMode, INIT
-               - OpMode :                  - lire la télémétrie
-                 VisionPortal              - voir l'image (Camera Stream)
-                 + AprilTagProcessor
+```mermaid
+flowchart LR
+  CAM["📷 Webcam"]
+  CH["🟧 Control Hub<br/>configuration (nom de la webcam)<br/>OpMode : VisionPortal<br/>+ AprilTagProcessor"]
+  DH["🟩 Driver Hub<br/>choisir l'OpMode, INIT<br/>télémétrie, Camera Stream"]
+  CAM -- "câble USB (port USB-A du Control Hub)" --> CH
+  CH <-. "Wi-Fi du robot" .-> DH
 ```
 
 1. **La webcam se branche sur le Control Hub**, jamais sur le Driver Hub. C'est le Control Hub qui calcule.

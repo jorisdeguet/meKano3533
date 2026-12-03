@@ -1,0 +1,15 @@
+<button type="button" class="btn-theme" id="btn-theme" title="Mode clair / sombre" aria-label="Mode clair ou sombre">🌙</button>
+<script>
+(function () {
+  var b = document.getElementById('btn-theme');
+  function maj() { b.textContent = jtd.getTheme() === 'dark' ? '☀️' : '🌙'; }
+  document.addEventListener('DOMContentLoaded', maj);
+  b.addEventListener('click', function () {
+    var t = jtd.getTheme() === 'dark' ? 'light' : 'dark';
+    jtd.setTheme(t);
+    localStorage.setItem('theme', t);
+    document.documentElement.classList.toggle('theme-sombre', t === 'dark');
+    maj();
+  });
+})();
+</script>

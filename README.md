@@ -7,6 +7,7 @@ Robots, tutoriels et simulateurs de l'équipe **3533** (FRC) et de son équipe F
 | Dossier | Contenu |
 |---|---|
 | [`robots/`](robots/index.md) | Une page par robot : **DeDe** (FTC), **Lulu** (swerve FRC), **HankLeTank** (tank FRC). Inventaires, schémas, programmes de test |
+| [`notions/`](notions/index.md) | Notions de base : le code des robots (FTC et FRC), la boucle du robot, les connexions (un schéma Mermaid par robot), châssis et modes de conduite |
 | [`tutoriels/`](tutoriels/index.md) | Tutoriels FTC pas à pas : premier programme, caméra et AprilTag, fichiers Blocks |
 | [`problemes.md`](problemes.md) | Tous les problèmes connus et leur solution |
 | [`labo-vr/`](simulateurs/index.md) | Simulateurs 3D et VR (three.js, WebXR) : terrains FRC et FTC, code Java et WPILib simulés |

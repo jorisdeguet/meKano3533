@@ -19,7 +19,8 @@ Un nouveau problème ? Ajoute-le ici avec le lien « ✏️ Modifier cette page 
 | Le Driver Hub affiche « Robot Disconnected » | Control Hub éteint, encore en démarrage (1 minute), ou batterie vide | Attendre ; vérifier la batterie (plus de 12,5 V) |
 | Toujours « Robot Disconnected » | Driver Hub appairé à un autre robot | ⋮ → Settings → **Pair with Robot Controller** |
 | L'ordinateur repasse tout seul sur un autre Wi-Fi | Il préfère un réseau avec Internet | Couper la connexion automatique de l'autre réseau |
-| On veut garder Internet | — | Plan B : le Driver Hub branché en USB-C relaie la console. Voir [DeDe](robots/dede/index.md#se-connecter) |
+| On veut garder Internet | — | Méthode A : câble USB sur le **Control Hub** + REV Hardware Client 2 → Open Console. Voir le [tutoriel FTC 1](tutoriels/ftc-1-premier-programme.md#méthode-a--câble-usb-et-rev-hardware-client) |
+| REV Hardware Client ne montre que le Driver Hub | Le câble est sur le Driver Hub | Brancher le câble sur le **Control Hub** |
 | `adb devices` vide avec le Driver Hub en USB-C | Câble qui ne fait que charger, ou branché sur le port de charge (PD) d'un dock (2026-12-03) | Câble de données, branché directement sur l'ordinateur ; `adb kill-server` |
 | `localhost:15555 offline` dans `adb devices` | Le relais du Driver Hub est tombé (câble bougé, mise à jour) | Relancer le relais et `adb connect localhost:15555` |
 

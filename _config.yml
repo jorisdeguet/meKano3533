@@ -42,6 +42,11 @@ back_to_top: true
 back_to_top_text: "Haut de page"
 heading_anchors: true
 
+# Schémas Mermaid : on écrit le schéma en texte dans un bloc ```mermaid, le site le dessine.
+# Éditeur en ligne pour essayer : https://mermaid.live
+mermaid:
+  version: "11.4.1"
+
 # Encadrés : {: .attention }, {: .astuce }, {: .note } sous un paragraphe.
 callouts:
   attention:

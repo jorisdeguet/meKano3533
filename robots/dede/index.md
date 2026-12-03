@@ -36,20 +36,39 @@ Les fichiers `.xml` sont copiés dans [code-2026-12-03/configurations/](code-202
 
 ## Se connecter
 
-La méthode normale est de mettre l'ordinateur sur le Wi-Fi `FTC-K4kY`, puis d'ouvrir <http://192.168.43.1:8080>. Le pas à pas est dans le [tutoriel FTC 1](../../tutoriels/ftc-1-premier-programme.md).
+En FTC (REV), on se branche surtout **en USB**. Schéma complet : [Connexions → DeDe](../../notions/connexions.md#dede-ftc-rev).
+
+```mermaid
+flowchart LR
+  PC["💻 Ordinateur<br/>REV Hardware Client 2"]
+  CH["🟧 Control Hub de DeDe<br/>Wi-Fi « FTC-K4kY »<br/>192.168.43.1"]
+  DH["🟩 Driver Hub"]
+  PC -- "A : câble USB-A → USB-C" --> CH
+  PC -. "B : Wi-Fi « FTC-K4kY »" .-> CH
+  CH <-. "Wi-Fi « FTC-K4kY »" .-> DH
+```
+
+- **Méthode A, celle d'Isaac** : un câble USB entre l'ordinateur et le **Control Hub**, puis **REV Hardware Client 2** → choisir le Control Hub → **Open Console**. L'ordinateur garde Internet.
+- **Méthode B** : mettre l'ordinateur sur le Wi-Fi `FTC-K4kY` (mot de passe dans le Teams), puis ouvrir <http://192.168.43.1:8080>.
+
+Le pas à pas des deux méthodes est dans le [tutoriel FTC 1](../../tutoriels/ftc-1-premier-programme.md#étape-2--relier-lordinateur-au-control-hub).
+
+{: .note }
+À confirmer avec Isaac : est-ce qu'il branche le câble sur le **Control Hub** (ce que dit la doc REV) ou sur le **Driver Hub** ?
 
 <details markdown="block">
 <summary>😕 Ça marche pas ? (connexion)</summary>
 
 | Ce que je vois | Pourquoi | Quoi faire |
 |---|---|---|
-| <http://192.168.43.1:8080> ne répond pas | L'ordinateur n'est pas sur le Wi-Fi du robot (souvent : il est resté sur le partage de connexion d'un téléphone) | Menu Wi-Fi → `FTC-K4kY`. L'ordinateur perd Internet pendant ce temps : c'est normal |
-| On ne veut pas quitter Internet | — | Passer par le Driver Hub en USB-C : voir « Plan B » ci-dessous |
+| REV Hardware Client ne montre que le Driver Hub | Le câble est sur le Driver Hub | Brancher le câble sur le **Control Hub** |
+| REV Hardware Client ne voit rien | Câble qui ne fait que charger, ou branché sur un dock | Un câble de données, directement sur l'ordinateur |
+| <http://192.168.43.1:8080> ne répond pas (méthode B) | L'ordinateur n'est pas sur le Wi-Fi du robot (souvent : il est resté sur le partage de connexion d'un téléphone) | Menu Wi-Fi → `FTC-K4kY`. L'ordinateur perd Internet pendant ce temps : c'est normal |
 | Le Driver Hub affiche « Robot Disconnected » | Le Control Hub est éteint, démarre encore (1 minute), ou la batterie est vide | Attendre la LED verte du Control Hub ; vérifier la batterie (plus de 12,5 V) |
 
 </details>
 
-**Plan B, sans quitter Internet (essayé le 2026-12-03)** : brancher le **Driver Hub** à l'ordinateur en USB-C, **directement** sur un port de l'ordinateur et pas sur le port de charge d'un dock. `adb devices` le voit alors. Le Driver Hub est sur le Wi-Fi du robot : il peut relayer la console et `adb` vers le Control Hub.
+**Méthode C, pour les codeurs (essayée le 2026-12-03)** : brancher le **Driver Hub** à l'ordinateur en USB-C, **directement** sur un port de l'ordinateur et pas sur le port de charge d'un dock. `adb devices` le voit alors. Le Driver Hub est sur le Wi-Fi du robot : il peut relayer la console et `adb` vers le Control Hub.
 
 ```bash
 adb shell 'toybox nc -p 18080 -L toybox nc 192.168.43.1 8080 &'
@@ -59,7 +78,7 @@ adb forward tcp:18080 tcp:18080
 La console est alors sur <http://localhost:18080>. Pour `adb` vers le Control Hub, même chose avec le port 5555, puis `adb connect localhost:15555`.
 
 <details markdown="block">
-<summary>😕 Ça marche pas ? (plan B)</summary>
+<summary>😕 Ça marche pas ? (méthode C)</summary>
 
 | Ce que je vois | Pourquoi | Quoi faire |
 |---|---|---|

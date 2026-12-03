@@ -1,0 +1,12 @@
+<!-- Mode sombre : choisi avant l'affichage pour éviter un flash blanc.
+     Le choix est gardé dans le navigateur (localStorage) ; sinon on suit le réglage de l'ordinateur. -->
+<script>
+(function () {
+  var choix = localStorage.getItem('theme');
+  var sombre = choix ? choix === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (sombre) {
+    document.documentElement.classList.add('theme-sombre');
+    document.addEventListener('DOMContentLoaded', function () { jtd.setTheme('dark'); });
+  }
+})();
+</script>

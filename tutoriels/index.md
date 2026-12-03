@@ -14,4 +14,6 @@ Trois tutoriels, à faire dans l'ordre, sur un robot FTC avec un **Control Hub**
 | 2 | [Brancher une caméra et lire un AprilTag](ftc-2-camera-apriltag.md) | 30 min | Tu vois l'image de la caméra et la distance des tags |
 | 3 | [Les fichiers Blocks](ftc-3-fichiers-blocks.md) | 20 min | Tu sais ce qu'il y a dans un `.blk`, et tu as le test des tags en Blocks |
 
+Avant de commencer, ça aide de lire [La boucle du robot](../notions/boucle-robot.md) et [Connexions](../notions/connexions.md#dede-ftc-rev).
+
 Chaque étape a un bloc **« 😕 Ça marche pas ? »** avec les problèmes déjà vus et leur solution.

@@ -7,6 +7,9 @@ nav_order: 3
 
 [← Accueil](../index.md)
 
+{: .astuce }
+Avant tout : [Le code des robots](../notions/code-des-robots.md) montre ce qui se ressemble entre FTC (Blocks, Java), le roboRIO et le SystemCore. Puis [La boucle du robot](../notions/boucle-robot.md) et les [connexions](../notions/connexions.md).
+
 ## 1. Installer et apprendre le cycle
 
 Le **[workflow](../WORKFLOW.md)** décrit tout le cycle, avec une colonne Windows et une colonne Mac : installer, cloner, créer une branche, coder, compiler, déployer, tester, committer, puis faire une pull request.

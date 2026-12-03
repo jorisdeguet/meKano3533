@@ -7,6 +7,7 @@ Ce dépôt **public** documente les robots de l'équipe et sert de **site** (Git
 | Emplacement | Contenu |
 |---|---|
 | `index.md`, `commencer.md`, `problemes.md` | Accueil, parcours des nouveaux, tous les problèmes connus. `_config.yml` configure Jekyll (thème Just the Docs). |
+| `notions/` | Notions de base communes à tous les robots : `code-des-robots.md`, `boucle-robot.md`, `connexions.md` (un schéma par robot), `modes-de-conduite.md`. |
 | `tutoriels/` | Tutoriels FTC pas à pas (`ftc-1…`, `ftc-2…`, `ftc-3…`) et leurs copies d'écran dans `tutoriels/images/`. |
 | `guide/{mentor,jeune,codeur,assembleur}.md` | Un guide par public. |
 | `ftc/` | Code du REV Control Hub : `teamcode/` (Java, SDK FTC 12) et `blocks/` (`.blk` et leur générateur). |
@@ -23,6 +24,7 @@ Ce dépôt **public** documente les robots de l'équipe et sert de **site** (Git
 
 - **Après un test sur le robot** : noter le résultat (date, ✅ ou ❌, valeurs mesurées) dans `robots/<nom>/index.md` (journal) ou `inventaire.md`, cocher la case dans `ROADMAP.md`, et mettre à jour le tableau « Les robots » de `index.md` si l'état change.
 - **Nouveau robot** : créer `robots/<nom>/index.md` (en-tête `parent: Robots`), puis l'ajouter dans `README.md`, `index.md`, `robots/index.md`, `ROADMAP.md` et `guide/assembleur.md`.
+- **Schémas** (connexions, boucles, réseau) : en **Mermaid** (bloc ```mermaid), pas en SVG ni en caractères, pour que l'équipe les modifie. Un schéma de connexion dit le type de lien (USB-A/USB-C/USB-B, Ethernet, Wi-Fi avec son SSID, CAN). Les dessins du robot lui-même restent en image.
 - **Chaque problème rencontré** : un bloc repliable « 😕 Ça marche pas ? » (`<details markdown="block">`, tableau Ce que je vois / Pourquoi / Quoi faire) sous l'étape concernée, **et** une ligne dans `problemes.md`.
 - **Chaque page du site** a un en-tête (`title`, `parent`, `nav_order`) pour le menu de Just the Docs.
 - **Nouveau document** : lui donner un en-tête, le relier depuis sa section et depuis le guide ou le parcours concerné (`commencer.md`).

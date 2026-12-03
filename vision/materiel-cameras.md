@@ -24,20 +24,23 @@ Les pistes A, B et C ont toutes besoin d'un **switch** dès qu'on a plus d'un ap
 
 La radio ne sert plus qu'à une chose : relier le robot au Driver Station. **Tout passe par le switch.** Le deuxième port de la radio reste libre pour brancher un portable à l'atelier.
 
-```
-              Driver Station (Wi-Fi, ou câble à l'atelier)
-                          │
-                ┌─────────┴─────────┐
-                │ Radio 10.35.33.1  │  2 ports
-                └──┬─────────────┬──┘
-           port 1  │             │  port 2 : libre (portable à l'atelier)
-                   │
-        ┌──────────┴───────────────────────────┐
-        │ Switch 5 ports, 12 V, non administré  │  (pas d'adresse IP)
-        └─┬──────────┬──────────┬──────────┬───┘
-          │          │          │          │
-     roboRIO     Limelight   Limelight   Limelight
-     10.35.33.2  avant .11   arrière .12 côté .13
+```mermaid
+flowchart TB
+  DS["💻 Driver Station"]
+  R["📡 Radio 10.35.33.1<br/>2 ports"]
+  P["💻 Portable à l'atelier"]
+  S["Switch 5 ports, 12 V, non administré<br/>(pas d'adresse IP)"]
+  RIO["roboRIO<br/>10.35.33.2"]
+  L1["Limelight avant<br/>10.35.33.11"]
+  L2["Limelight arrière<br/>10.35.33.12"]
+  L3["Limelight côté<br/>10.35.33.13"]
+  DS -. "Wi-Fi (ou Ethernet à l'atelier)" .-> R
+  R -- "port 1 : Ethernet" --> S
+  R -- "port 2 : Ethernet, libre" --> P
+  S -- Ethernet --> RIO
+  S -- Ethernet --> L1
+  S -- Ethernet --> L2
+  S -- Ethernet --> L3
 ```
 
 **Variante** : laisser le roboRIO directement sur la radio (port 1) et mettre le switch sur le port 2. Si le switch lâche, le robot reste pilotable, mais on perd les caméras. En contrepartie, il n'y a plus de prise libre pour le portable.
