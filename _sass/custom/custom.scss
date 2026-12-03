@@ -27,11 +27,5 @@ details[open] > summary { margin-bottom: 0.5rem; }
   align-self: center;
 }
 
-// Schémas Mermaid : fond clair même en mode sombre, pour garder les couleurs lisibles.
-.theme-sombre pre.mermaid, .theme-sombre .language-mermaid {
-  background: #f5f6fa;
-  border-radius: 6px;
-}
-code.language-mermaid, pre:has(> code.language-mermaid) { background: transparent; }
-.theme-sombre code.language-mermaid,
-.theme-sombre pre:has(> code.language-mermaid) { background: #f5f6fa !important; }
+// Schémas Mermaid : pas de fond de bloc de code (le thème Mermaid suit le mode clair / sombre).
+code.language-mermaid, pre:has(> code.language-mermaid) { background: transparent !important; }
