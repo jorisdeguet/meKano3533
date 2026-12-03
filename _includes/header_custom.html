@@ -10,7 +10,7 @@
     localStorage.setItem('theme', t);
     document.documentElement.classList.toggle('theme-sombre', t === 'dark');
     maj();
-    // Les schémas Mermaid sont dessinés au chargement : on recharge pour les redessiner.
+    /* Les schémas Mermaid sont dessinés au chargement : on recharge pour les redessiner. */
     if (document.querySelector('.language-mermaid')) location.reload();
   });
 })();
