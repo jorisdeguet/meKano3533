@@ -9,3 +9,6 @@ labo-vr/*.pem
 
 # Secrets (mots de passe Wi-Fi) : jamais dans le dépôt, voir le Teams de l’équipe.
 secrets.txt
+
+# three.js copié pour le labo VR : son dossier build/ doit être versionné.
+!labo-vr/vendor/**/build/
