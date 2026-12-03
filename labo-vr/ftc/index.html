@@ -1283,7 +1283,9 @@ function echangerHub() {
   if (hub.cmd) { lignes.push(`cmd=${hub.cmd}`); hub.cmd = null; }
   hub.enVol = true;
   fetch(URL_HUB, { method: 'POST', body: lignes.join('\n') })
-    .then(r => r.text())
+    // Une réponse d'erreur (405 sur GitHub Pages, 502 du relais quand le hub est arrêté) n'est PAS un hub branché :
+    // sinon la page croit que le code a la main, et les manettes ne font plus rien.
+    .then(r => { if (!r.ok) throw new Error('hub ' + r.status); return r.text(); })
     .then(txt => {
       const m = {}, tel = [];
       for (const l of txt.split('\n')) {
@@ -1291,6 +1293,7 @@ function echangerHub() {
         const c = l.slice(0, i), v = l.slice(i + 1);
         if (c === 'tel') tel.push(v); else m[c] = v;
       }
+      if (!m.etat) throw new Error('réponse sans état : pas un Control Hub simulé');
       if (!hub.connecte) toast('Code Java branché : le robot suit le Control Hub simulé');
       hub.connecte = true; hub.etat = m.etat; hub.opmode = m.opmode;
       hub.sorties = {
@@ -1302,7 +1305,11 @@ function echangerHub() {
     .catch(() => {
       if (hub.connecte) toast('Code Java débranché : retour aux commandes de la page');
       hub.connecte = false; hub.sorties = null; hub.prochain = performance.now() + 2000;
-      $('hubEtat').textContent = 'Pas de lien : lancer code-sim/lancer.sh'; $('hubCmd').hidden = true; $('hubTel').textContent = '';
+      $('hubEtat').textContent = location.hostname.endsWith('github.io')
+        ? 'Hors ligne : le code Java simulé se lance depuis un ordinateur (code-sim/lancer.sh)'
+        : 'Pas de lien : lancer code-sim/lancer.sh';
+      $('hubCmd').hidden = true; $('hubTel').textContent = '';
+      if (location.hostname.endsWith('github.io')) hub.prochain = performance.now() + 30000; // pas la peine d'insister
     })
     .finally(() => { hub.enVol = false; });
 }
