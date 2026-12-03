@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Entraîneur de visée, venu de ~/develop/quest-vr/aim-trainer.html. Labo VR de l’équipe 3533 (meKano3533). -->
+<title>Quest Aim Trainer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0f14; color: #dfe7ef; font-family: system-ui, sans-serif; overflow: hidden; }
+  #info { position: absolute; top: 12px; left: 12px; font-size: 13px; line-height: 1.5; opacity: .85; max-width: 340px; pointer-events: none; }
+  #info b { color: #48c1ff; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three-0.160.0/build/three.module.js",
+    "three/addons/": "./vendor/three-0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="info">
+  <b>Quest Aim Trainer</b><br>
+  Quest: press <b>Enter VR</b>, aim with either controller, pull the <b>trigger</b> to shoot.<br>
+  Desktop: click the targets with the mouse.<br>
+  Shoot the blue orb to start a 60-second round.
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
+import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+
+// ---------- Settings ----------
+const ROUND_SECONDS = 60;
+const TARGET_LIFE = 2.5;      // seconds before a target expires
+const MAX_TARGETS = 3;        // targets alive at once
+const SPAWN_DELAY = 0.35;     // seconds between spawns
+const TARGET_RADIUS = 0.18;   // metres
+const ARC_DEG = 55;           // targets appear within ±55° of straight ahead
+
+// ---------- Renderer, scene, camera ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true;                         // the one line that turns on WebXR
+document.body.appendChild(renderer.domElement);
+document.body.appendChild(VRButton.createButton(renderer));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0f14);
+scene.fog = new THREE.Fog(0x0b0f14, 8, 30);
+
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 100);
+camera.position.set(0, 1.6, 0);                      // desktop eye height; VR overrides this
+
+scene.add(new THREE.HemisphereLight(0xbfd9ff, 0x202830, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+sun.position.set(2, 5, 3);
+scene.add(sun);
+
+scene.add(new THREE.GridHelper(40, 40, 0x2b6f8f, 0x16303d));
+const pad = new THREE.Mesh(
+  new THREE.RingGeometry(0.45, 0.5, 48),
+  new THREE.MeshBasicMaterial({ color: 0x48c1ff })
+);
+pad.rotation.x = -Math.PI / 2;
+pad.position.y = 0.005;
+scene.add(pad);
+
+// ---------- HUD (a canvas drawn onto a plane) ----------
+const hudCanvas = document.createElement('canvas');
+hudCanvas.width = 1024; hudCanvas.height = 512;
+const hud = hudCanvas.getContext('2d');
+const hudTex = new THREE.CanvasTexture(hudCanvas);
+hudTex.colorSpace = THREE.SRGBColorSpace;
+const hudPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.8, 0.9),
+  new THREE.MeshBasicMaterial({ map: hudTex, transparent: true })
+);
+hudPlane.position.set(0, 2.75, -4.5);
+scene.add(hudPlane);
+
+// ---------- Game state ----------
+let state = 'idle';            // idle | playing | over
+let score = 0, hits = 0, shots = 0, expired = 0, timeLeft = ROUND_SECONDS;
+let spawnTimer = 0;
+let best = 0;
+try { best = Number(localStorage.getItem('aim-best')) || 0; } catch {}
+const targets = [];
+let lastHudKey = '';
+
+const targetGeo = new THREE.SphereGeometry(TARGET_RADIUS, 32, 16);
+const colFresh = new THREE.Color(0xffa53d), colOld = new THREE.Color(0xff3d3d);
+
+const startOrb = new THREE.Mesh(
+  new THREE.SphereGeometry(0.32, 40, 20),
+  new THREE.MeshStandardMaterial({ color: 0x48c1ff, emissive: 0x1a6fa0, emissiveIntensity: 0.8 })
+);
+startOrb.position.set(0, 1.5, -3);
+scene.add(startOrb);
+
+function spawnTarget() {
+  const az = THREE.MathUtils.degToRad((Math.random() * 2 - 1) * ARC_DEG);
+  const dist = 3 + Math.random() * 3;
+  const mesh = new THREE.Mesh(
+    targetGeo,
+    new THREE.MeshStandardMaterial({ color: colFresh.clone(), emissive: 0xff5a1f, emissiveIntensity: 0.5 })
+  );
+  mesh.position.set(Math.sin(az) * dist, 0.9 + Math.random() * 1.4, -Math.cos(az) * dist);
+  scene.add(mesh);
+  targets.push({ mesh, age: 0 });
+}
+
+function removeTarget(t) {
+  scene.remove(t.mesh);
+  t.mesh.material.dispose();
+  targets.splice(targets.indexOf(t), 1);
+}
+
+function startRound() {
+  while (targets.length) removeTarget(targets[0]);
+  score = hits = shots = expired = 0;
+  timeLeft = ROUND_SECONDS;
+  spawnTimer = 0.5;
+  state = 'playing';
+  startOrb.visible = false;
+}
+
+function endRound() {
+  while (targets.length) removeTarget(targets[0]);
+  state = 'over';
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem('aim-best', String(best)); } catch {}
+  }
+  startOrb.visible = true;
+  beep(330, 0.25, 'sine', 0.1);
+}
+
+// ---------- Feedback: sound, haptics, particles ----------
+let audio;
+function beep(freq, dur = 0.08, type = 'square', vol = 0.08) {
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + dur);
+  } catch {}
+}
+
+function pulse(gamepad, intensity, ms) {
+  try { gamepad?.hapticActuators?.[0]?.pulse(intensity, ms); } catch {}
+}
+
+const bursts = [];
+function burst(pos, color) {
+  const n = 28, arr = new Float32Array(n * 3), vel = [];
+  for (let i = 0; i < n; i++) {
+    arr.set([pos.x, pos.y, pos.z], i * 3);
+    vel.push(new THREE.Vector3().randomDirection().multiplyScalar(1.5 + Math.random() * 2.5));
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size: 0.05, transparent: true }));
+  scene.add(pts);
+  bursts.push({ pts, vel, t: 0 });
+}
+
+function updateBursts(dt) {
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i];
+    b.t += dt;
+    const p = b.pts.geometry.attributes.position;
+    for (let k = 0; k < b.vel.length; k++) {
+      p.setXYZ(k, p.getX(k) + b.vel[k].x * dt, p.getY(k) + b.vel[k].y * dt, p.getZ(k) + b.vel[k].z * dt);
+    }
+    p.needsUpdate = true;
+    b.pts.material.opacity = Math.max(0, 1 - b.t / 0.5);
+    if (b.t > 0.5) {
+      scene.remove(b.pts);
+      b.pts.geometry.dispose(); b.pts.material.dispose();
+      bursts.splice(i, 1);
+    }
+  }
+}
+
+// ---------- Shooting ----------
+const raycaster = new THREE.Raycaster();
+raycaster.far = 50;
+
+function shoot(origin, dir, gamepad) {
+  raycaster.set(origin, dir);
+
+  if (state !== 'playing') {
+    if (raycaster.intersectObject(startOrb, false).length) {
+      burst(startOrb.position, 0x48c1ff);
+      pulse(gamepad, 0.8, 80);
+      beep(660, 0.15, 'sine', 0.1);
+      startRound();
+    }
+    return;
+  }
+
+  shots++;
+  const hit = raycaster.intersectObjects(targets.map(t => t.mesh), false)[0];
+  if (hit) {
+    const t = targets.find(t => t.mesh === hit.object);
+    const freshness = 1 - t.age / TARGET_LIFE;     // faster hit = more points
+    score += Math.round(50 + 100 * freshness);
+    hits++;
+    burst(t.mesh.position, 0xffb86b);
+    removeTarget(t);
+    pulse(gamepad, 0.6, 50);
+    beep(880 + freshness * 400, 0.07, 'triangle');
+  } else {
+    pulse(gamepad, 0.15, 20);
+    beep(180, 0.05, 'sawtooth', 0.04);
+  }
+}
+
+// ---------- Quest controllers ----------
+const laserGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]);
+const modelFactory = new XRControllerModelFactory();
+const controllers = [];
+const tmpRot = new THREE.Matrix4();
+
+function controllerRay(ctrl, origin, dir) {
+  tmpRot.identity().extractRotation(ctrl.matrixWorld);
+  origin.setFromMatrixPosition(ctrl.matrixWorld);
+  dir.set(0, 0, -1).applyMatrix4(tmpRot);
+}
+
+for (let i = 0; i < 2; i++) {
+  // "target ray" space: where the controller points
+  const ctrl = renderer.xr.getController(i);
+  ctrl.addEventListener('connected', e => { ctrl.userData.gamepad = e.data.gamepad; });
+  ctrl.addEventListener('disconnected', () => { ctrl.userData.gamepad = null; });
+  ctrl.addEventListener('selectstart', () => {          // trigger pulled (or pinch, with hand tracking)
+    const o = new THREE.Vector3(), d = new THREE.Vector3();
+    controllerRay(ctrl, o, d);
+    shoot(o, d, ctrl.userData.gamepad);
+  });
+  const laser = new THREE.Line(laserGeo, new THREE.LineBasicMaterial({ color: 0x48c1ff, transparent: true, opacity: 0.7 }));
+  laser.scale.z = 8;
+  ctrl.add(laser);
+  ctrl.userData.laser = laser;
+  scene.add(ctrl);
+  controllers.push(ctrl);
+
+  // "grip" space: where the hand holds it, used for the 3D controller model
+  const grip = renderer.xr.getControllerGrip(i);
+  grip.add(modelFactory.createControllerModel(grip));
+  scene.add(grip);
+}
+
+// Shorten each laser to whatever it is pointing at
+const rayO = new THREE.Vector3(), rayD = new THREE.Vector3();
+function updateLasers() {
+  const aimables = state === 'playing' ? targets.map(t => t.mesh) : [startOrb];
+  for (const ctrl of controllers) {
+    controllerRay(ctrl, rayO, rayD);
+    raycaster.set(rayO, rayD);
+    const hit = raycaster.intersectObjects(aimables, false)[0];
+    ctrl.userData.laser.scale.z = hit ? hit.distance : 8;
+    ctrl.userData.laser.material.color.setHex(hit ? 0xffd166 : 0x48c1ff);
+  }
+}
+
+// ---------- Desktop fallback: click to shoot ----------
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (renderer.xr.isPresenting) return;
+  const ndc = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  shoot(raycaster.ray.origin.clone(), raycaster.ray.direction.clone(), null);
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- HUD drawing ----------
+function drawHud() {
+  const acc = shots ? Math.round((hits / shots) * 100) : 0;
+  const key = [state, score, hits, shots, expired, Math.ceil(timeLeft), best].join('|');
+  if (key === lastHudKey) return;          // only redraw when something changed
+  lastHudKey = key;
+
+  const c = hud;
+  c.clearRect(0, 0, 1024, 512);
+  c.fillStyle = 'rgba(12, 20, 30, 0.88)';
+  c.beginPath(); c.roundRect(8, 8, 1008, 496, 36); c.fill();
+  c.strokeStyle = '#48c1ff'; c.lineWidth = 4; c.stroke();
+  c.textAlign = 'center';
+
+  if (state === 'playing') {
+    c.fillStyle = '#9fb3c4'; c.font = '600 40px system-ui';
+    c.fillText('SCORE', 300, 110);
+    c.fillText('TIME', 760, 110);
+    c.fillStyle = '#ffffff'; c.font = '800 150px system-ui';
+    c.fillText(score, 300, 260);
+    c.fillStyle = timeLeft < 10 ? '#ff6b6b' : '#ffffff';
+    c.fillText(Math.ceil(timeLeft), 760, 260);
+    c.fillStyle = '#cfe6f5'; c.font = '500 46px system-ui';
+    c.fillText(`Hits ${hits}   ·   Accuracy ${acc}%   ·   Missed ${expired}`, 512, 400);
+  } else if (state === 'over') {
+    c.fillStyle = '#48c1ff'; c.font = '700 56px system-ui';
+    c.fillText('ROUND OVER', 512, 100);
+    c.fillStyle = '#ffffff'; c.font = '800 130px system-ui';
+    c.fillText(score, 512, 240);
+    c.fillStyle = '#cfe6f5'; c.font = '500 44px system-ui';
+    c.fillText(`Hits ${hits} · Accuracy ${acc}% · Missed ${expired}`, 512, 330);
+    c.fillText(`Best ${best}`, 512, 395);
+    c.fillStyle = '#9fb3c4'; c.font = '500 38px system-ui';
+    c.fillText('Shoot the blue orb to play again', 512, 460);
+  } else {
+    c.fillStyle = '#ffffff'; c.font = '800 90px system-ui';
+    c.fillText('AIM TRAINER', 512, 190);
+    c.fillStyle = '#cfe6f5'; c.font = '500 46px system-ui';
+    c.fillText(`Shoot the blue orb to start a ${ROUND_SECONDS} s round`, 512, 290);
+    c.fillStyle = '#9fb3c4'; c.font = '500 38px system-ui';
+    c.fillText(best ? `Best ${best}` : 'Pull the trigger to shoot', 512, 380);
+  }
+  hudTex.needsUpdate = true;
+}
+
+// ---------- Main loop ----------
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {                    // required for XR: not requestAnimationFrame
+  const dt = Math.min(clock.getDelta(), 0.1);
+
+  if (state === 'playing') {
+    timeLeft -= dt;
+    spawnTimer -= dt;
+    if (targets.length < MAX_TARGETS && spawnTimer <= 0) {
+      spawnTarget();
+      spawnTimer = SPAWN_DELAY;
+    }
+    for (let i = targets.length - 1; i >= 0; i--) {
+      const t = targets[i];
+      t.age += dt;
+      const k = t.age / TARGET_LIFE;
+      t.mesh.scale.setScalar(1 - 0.6 * k);           // shrinks as it ages
+      t.mesh.material.color.lerpColors(colFresh, colOld, k);
+      if (t.age >= TARGET_LIFE) { expired++; removeTarget(t); }
+    }
+    if (timeLeft <= 0) endRound();
+  } else {
+    startOrb.scale.setScalar(1 + 0.06 * Math.sin(clock.elapsedTime * 3));
+  }
+
+  if (renderer.xr.isPresenting) updateLasers();
+  updateBursts(dt);
+  drawHud();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

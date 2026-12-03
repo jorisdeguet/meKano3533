@@ -1,0 +1,119 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+<block type="procedures_defnoreturn" id="WtpyD@tEu+EoY=P9iY,D" deletable="false" x="134" y="143">
+<field name="NAME">runOpMode</field>
+<comment pinned="false" h="45" w="532">This function is executed when this OpMode is selected from the Driver Station.</comment>
+<statement name="STACK">
+<block type="comment" id="Lc#BFtj*NTB48YL;eBl.">
+<field name="COMMENT">Put initialization blocks here.</field>
+<next>
+<block type="linearOpMode_waitForStart" id=":`$wN_ci`O;o6P0~.(+g">
+<next>
+<block type="dcMotor_setProperty_Direction" id="UQo,Gy*po/gX)[^mz:Ao">
+<field name="IDENTIFIER">moteur1AsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"moteur 1"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="z[J3]6Tbcd6D2aSwcQ9P">
+<field name="DIRECTION">REVERSE</field>
+</shadow>
+</value>
+<next>
+<block type="controls_if" id="}Q?5mbxSO8Di;i!__6[y">
+<value name="IF0">
+<block type="linearOpMode_opModeIsActive" id=")o%YFX/#9kvv^sgXr4~5"/>
+</value>
+<statement name="DO0">
+<block type="dcMotor_setDualProperty_RunMode" id="w7=c.#0xMJ5u7JdF`1nc">
+<field name="PROP">Mode</field>
+<field name="IDENTIFIER1">brastournerAsDcMotor</field>
+<field name="IDENTIFIER2">moteur1AsDcMotor</field>
+<data>{"IDENTIFIER1":"bras tourner","IDENTIFIER2":"moteur 1"}</data>
+<value name="VALUE1">
+<shadow type="dcMotor_typedEnum_runMode" id="]2.(hAXX*_q$4t$zzU`w">
+<field name="RUN_MODE">RUN_USING_ENCODER</field>
+</shadow>
+</value>
+<value name="VALUE2">
+<shadow type="dcMotor_typedEnum_runMode" id="+fPpDWv#0oO|rNWylI=v">
+<field name="RUN_MODE">RUN_USING_ENCODER</field>
+</shadow>
+</value>
+<next>
+<block type="comment" id="(rU-p_T_/B|vExcs}liL">
+<field name="COMMENT">Put run blocks here.</field>
+<next>
+<block type="dcMotor_setDualProperty_Number" id="=k1yKLy0%*@Cdn.Fw=U!">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">moteur1AsDcMotor</field>
+<field name="IDENTIFIER2">moteurlesecondAsDcMotor</field>
+<data>{"IDENTIFIER1":"moteur 1","IDENTIFIER2":"moteur le second"}</data>
+<value name="VALUE1">
+<shadow type="math_number" id="zXw~0v.6;6wDOAFzl1s@">
+<field name="NUM">-0.5</field>
+</shadow>
+</value>
+<value name="VALUE2">
+<shadow type="math_number" id="XEIwkb,]*da`bI=}xeV#">
+<field name="NUM">0.5</field>
+</shadow>
+</value>
+<next>
+<block type="linearOpMode_sleep_Number" id="kzJ~34PC2-O!V`muBaQr">
+<value name="MILLISECONDS">
+<shadow type="math_number" id="yE0shlio2XaGb.?1[!aR">
+<field name="NUM">500</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setDualProperty_Number" id="7)YkRb*HTH^rW_)t[-p(">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">moteur1AsDcMotor</field>
+<field name="IDENTIFIER2">moteurlesecondAsDcMotor</field>
+<data>{"IDENTIFIER1":"moteur 1","IDENTIFIER2":"moteur le second"}</data>
+<value name="VALUE1">
+<shadow type="math_number" id=";sa=3-[GIe:}06FJ;-qu">
+<field name="NUM">0.5</field>
+</shadow>
+</value>
+<value name="VALUE2">
+<shadow type="math_number" id="PU@I3T-6s-mdbA@a65DJ">
+<field name="NUM">0.5</field>
+</shadow>
+</value>
+<next>
+<block type="linearOpMode_sleep_Number" id="7kh)$e/|~ZG5KC%7JBa@">
+<value name="MILLISECONDS">
+<shadow type="math_number" id="bcRUf+jh5_[A!AT$M/Hv">
+<field name="NUM">50000</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_update" id="exvivmft-pX$n!1,8Ea$"/>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</xml>
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<Extra>
+<OpModeMeta flavor="AUTONOMOUS" group="" autoTransition="Main Story -EXTRA DELUXE PREMIUM EDITION- " />
+<Enabled value="true" />
+</Extra>

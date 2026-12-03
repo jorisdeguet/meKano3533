@@ -1,0 +1,1503 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+<variables>
+<variable id="~[ds~Pds0-K;u}Em]vUm">myAprilTagDetections</variable>
+<variable id="yo}_fzMzDCJOJx*aKS1^">myAprilTagProcessor</variable>
+<variable type="VisionPortal.Builder" id="zEQ=mJ9~n+@%Yb()(|(|">myVisionPortalBuilder</variable>
+<variable type="TfodProcessor.Builder" id="Y)zm^`#xs%V=F(86)RgW">myTfodProcessorBuilder</variable>
+<variable id=",_^f,+Ju(2`!L)^[TzT+">myTfodRecognitions</variable>
+<variable id="ChHg~O#:|[H2LG,XdK1,">myTfodProcessor</variable>
+<variable id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</variable>
+<variable id="@fYz$C+v{8)_9]-.|R~M">CAMERA_DLC</variable>
+<variable id="TEdL#f*^Xu#p)|Zu^+cD">myVisionPortal</variable>
+<variable id="dx:]C#k,:$sM._b[ZTiP">x</variable>
+<variable id="A]ECng=4PdB[8_%x.-r=">y</variable>
+<variable id="=MF?w.K2eI+s{E;[Al$R">myTfodRecognition</variable>
+</variables>
+<block type="procedures_defnoreturn" id="IsswKqGu3ZZ3;)x_A_I|" x="-1395" y="-503">
+<field name="NAME">TelemetryAprilTag</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="variables_set" id="kgsBc4PY,D~0o48JrsBZ">
+<field name="VAR" id="~[ds~Pds0-K;u}Em]vUm">myAprilTagDetections</field>
+<value name="VALUE">
+<block type="aprilTagProcessor_getDetections" id="D7Qdg~H#S{W4#+,v-D+J">
+<comment pinned="false" h="150" w="325">Get a list containing the latest detections, which may be stale.</comment>
+<value name="APRIL_TAG_PROCESSOR">
+<block type="variables_get" id="3YeP6}Z4TO/G?;8o$G~0">
+<field name="VAR" id="yo}_fzMzDCJOJx*aKS1^">myAprilTagProcessor</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addNumericData_Number" id="mrCB{-Bm9LW$D|d1lk%w">
+<value name="KEY">
+<shadow type="text" id="@O3fPlIIOl*54(ZvSUkl">
+<field name="TEXT">#AprilTags Detected</field>
+</shadow>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id=",F_x=FZ8N+qWj6_yH~,@">
+<field name="NUM">123</field>
+</shadow>
+<block type="lists_length" id="K]FG$[5Gifl)Fl-JWo/i">
+<value name="VALUE">
+<block type="variables_get" id="aUm!P/],goW!N=Ag-@WY">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="controls_forEach" id=".K^TGq-/S0msXQ:B|B,N">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+<value name="LIST">
+<block type="variables_get" id="R.U+Txt#Qy?R3Z1N910g">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+<statement name="DO">
+<block type="telemetry_addLine" id="X$^D.(J]ZL_,!qV!7XvV">
+<value name="TEXT">
+<shadow type="text" id=",S#?7/0y~SP8B;Dg:ks+">
+<field name="TEXT"/>
+</shadow>
+</value>
+<next>
+<block type="controls_if" id="it}!d]n5aGQEv[ZcbQJ#">
+<mutation else="1"/>
+<value name="IF0">
+<block type="aprilTagDetection_getProperty_IsNotNull" id="VLOkYO=0-2bNkGylS@.9">
+<field name="PROP">metadata</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="TOuRYb7(Zh%MwNq`m~AH">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO0">
+<block type="telemetry_addLine" id="0@A.D-qKKRiDJAaUs0[{">
+<value name="TEXT">
+<shadow type="text" id="Uq,6@jIAAEJqvjPK`@je">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="ddoxLSC!}KOQgU-8;}sr">
+<mutation items="4"/>
+<value name="ADD0">
+<block type="text" id="l]i|mYcb=,Xd)obMDgQb">
+<field name="TEXT">====(ID</field>
+</block>
+</value>
+<value name="ADD1">
+<block type="aprilTagDetection_getProperty_Number" id="/RLL:?s#5u*K@RQKl=-d">
+<field name="PROP">id</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="mj5~W3h2BnN)gs,J{azp">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ADD2">
+<block type="text" id="iDPY@h60Jv6eCW3qD=Pd">
+<field name="TEXT">)</field>
+</block>
+</value>
+<value name="ADD3">
+<block type="aprilTagDetection_getProperty_String" id="9;J8:E6(AUP:p;6:f(:O">
+<field name="PROP">metadata.name</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="}K5WM$FycBYDq|^!R0=}">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id="b*4|l2,qsfRHuvrwLhe0">
+<value name="TEXT">
+<shadow type="text" id="y-x#e|@Biq=Z-*ivQM3O">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="@z{-Au9]Anx}TWSE4O45">
+<mutation items="7"/>
+<value name="ADD0">
+<block type="text" id="88lc;NNp`99)NxG$LyLl">
+<field name="TEXT">XYZ</field>
+</block>
+</value>
+<value name="ADD1">
+<block type="misc_formatNumber_withWidth" id="nF]zZo?)YKv`-iU#*}Rs">
+<value name="NUMBER">
+<shadow type="math_number" id="1c{Wof6Nl7dLm09~[0ZQ">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="axu)ZczMvPJO*bxdzJ*S">
+<field name="PROP">ftcPose.x</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="1(P^|7!bgYWsm?_TKu0H">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="$fT,~qe%(,YhIg;|:c_X">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="s`2,DD|~`eu|xT]_ub2S">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD2">
+<block type="text" id="]e:c/.L^^K1sRlev~g#o">
+<field name="TEXT"/>
+</block>
+</value>
+<value name="ADD3">
+<block type="misc_formatNumber_withWidth" id="]];0g@Ud$PV$RuF*[MK*">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="?%y7`8%wyA;:SZ]am}a*">
+<field name="PROP">ftcPose.y</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="%0DTFy;Iu/.y?=9odC-V">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="jn,7tygXOC[GSm@/UqGm">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="EX}7uQL0SaM=i.sBju]S">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD4">
+<block type="text" id="aJHruh/x`Ac5,cw4LW}V">
+<field name="TEXT"/>
+</block>
+</value>
+<value name="ADD5">
+<block type="misc_formatNumber_withWidth" id="(86^tnrQmxLR9(zKjQTw">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="co^S]L]:4V]X^].+ehFo">
+<field name="PROP">ftcPose.z</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="Pi@ygek~+r]dfj~uFL[s">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="_lc7,[1lfZNJvpcZtT,d">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="ymC[0%SJnSo5XKY5N4n_">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD6">
+<block type="text" id="P11#PA%K^QDJi/cPNW%o">
+<field name="TEXT">(inch)</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id="bJ|S2f5hoQPm?BqWq5Hs">
+<value name="TEXT">
+<shadow type="text">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="^8=M6_L*MWf3t~%{D]R4">
+<mutation items="7"/>
+<value name="ADD0">
+<block type="text" id="GFpDmX*F*{/aYA]Dsl%.">
+<field name="TEXT">PRY</field>
+</block>
+</value>
+<value name="ADD1">
+<block type="misc_formatNumber_withWidth" id="(=qPVPg3:I_@nC8*ut+R">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="[(%[BH|n;~;e98o8]5Fl">
+<field name="PROP">ftcPose.pitch</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="S3hhIl.9GfpjheJAc3?Z">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="0D6^XWeu$~x[a$6V[knK">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="4StK[.WLS{:dEA,yrXo$">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD2">
+<block type="text" id="{Om_tHQAGCA|Zb~{~o:{">
+<field name="TEXT"/>
+</block>
+</value>
+<value name="ADD3">
+<block type="misc_formatNumber_withWidth" id="802gX+2TMt;~OoKrIHUS">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="(^VTUnlz.P-@-0i=_@di">
+<field name="PROP">ftcPose.roll</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="b-)+i2gY3c00n`M+AXbT">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="9_G*h|ltXNZJa,wQ2YW|">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="o,eGlk)MiBke+#Bo[g;b">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD4">
+<block type="text" id="t$|^*7DIG^AA2mR*XUL{">
+<field name="TEXT"/>
+</block>
+</value>
+<value name="ADD5">
+<block type="misc_formatNumber_withWidth" id=":[dfAmyeS:%tb*-:w.aD">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="!p6)|DQ1^7ZrOWvZL0js">
+<field name="PROP">ftcPose.yaw</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="(X4]+[ifH5utN$Ioj/.A">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="b(WNIaEG=3tCM=k=-,v~">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="O!NagN!:1E]F5rKcwX?2">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD6">
+<block type="text" id="XsWLEm*bk7X$!bgge.%X">
+<field name="TEXT">(deg)</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id="O?BC`5Fo8`!;R/dqQd}Q">
+<value name="TEXT">
+<shadow type="text">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="-Vy`93nNmpTsL}a=B{6V">
+<mutation items="7"/>
+<value name="ADD0">
+<block type="text" id="XJ`W7fdE$}`+#x?E@yHN">
+<field name="TEXT">RBE</field>
+</block>
+</value>
+<value name="ADD1">
+<block type="misc_formatNumber_withWidth" id="b;]Z{y-392k+l6QRM=z)">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="Z8c=6!3E0JmVwiv8C1sC">
+<field name="PROP">ftcPose.range</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="F]9K@%(5(9Hbl(uL=JE]">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="c$-s=+#Q@Md_E)fY?@(/">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="!d[([.TT%n.rxNS:?.x8">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD2">
+<block type="text" id="|tmmGSyg#S[1:l$lxCW6">
+<field name="TEXT"/>
+</block>
+</value>
+<value name="ADD3">
+<block type="misc_formatNumber_withWidth" id="PI9CRlIlR*k`Y^P^)edz">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="G_0/.Nt|3},O)zF};{BM">
+<field name="PROP">ftcPose.bearing</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="epiWh}Mk^|vYu,3FG(zx">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="vu)j#sBNuZd:zirv#{/Z">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="Twgzw/?j+aKXJ2x/1ODK">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD4">
+<block type="text" id="}=rD)E`jzb15$u=OR7zJ">
+<field name="TEXT"/>
+</block>
+</value>
+<value name="ADD5">
+<block type="misc_formatNumber_withWidth" id="ia6=pRT-AkgS`~oKQjzb">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="uQXxy3lkS2L/Z.gDPdQK">
+<field name="PROP">ftcPose.elevation</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="K6/YW+tjuse]`Npq+6QJ">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="=ym~gmvizlOoma`XAS3M">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="4:Z?9ML/*wV9sHyqV:(V">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD6">
+<block type="text" id="3!Z@h]]nox[vsKOV%ZR,">
+<field name="TEXT">(inch, deg, deg)</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="telemetry_addLine" id="mcdYnx@E(G=?JcLi56$y">
+<value name="TEXT">
+<shadow type="text" id="!{)U`MgzdT{Dg}x%nzBb">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="eI7q6/Y^Wqkk*j#a{aqw">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="text" id="a@G8X.?7Orj9+RO)^;^?">
+<field name="TEXT">====(ID</field>
+</block>
+</value>
+<value name="ADD1">
+<block type="aprilTagDetection_getProperty_Number" id="pM5XGKg:#PdKoSAr,6Td">
+<field name="PROP">id</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="gAWMIt_5AVzo+d69Rx@W">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ADD2">
+<block type="text" id=";{}~W/e^f.Y871m06+7*">
+<field name="TEXT">) unknown</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addLine" id="1Ns9_dmUuf0{6r(?dm7w">
+<value name="TEXT">
+<shadow type="text" id="i~SMgYq[=~M71`FT?.{%">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="WNO?7kDXosK2epGXttI/">
+<mutation items="5"/>
+<value name="ADD0">
+<block type="text" id=":wvVJM?moe-_**Oi-H}c">
+<field name="TEXT">Center</field>
+</block>
+</value>
+<value name="ADD1">
+<block type="misc_formatNumber_withWidth" id="-gZXqaRJtL2F7rPeQKEl">
+<value name="NUMBER">
+<shadow type="math_number" id="E`KLJ5a3:Bf}D@y4{ZB3">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="X%q2Ei~.ISO..f33^X5Z">
+<field name="PROP">center.x</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="u(WIWl7kY}CA:s=k6PkU">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="+AItboa:OnqFh~]:z*V]">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="$:x,SQJI`j^mdBvj1H$[">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD2">
+<block type="text" id="geW~vnY)gxR7$WtlW0=;">
+<field name="TEXT"/>
+</block>
+</value>
+<value name="ADD3">
+<block type="misc_formatNumber_withWidth" id="Aj,TA|W`x%BBgtf%M!=9">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="aprilTagDetection_getProperty_Number" id="!!4//U;Rc=}ci92kZRBV">
+<field name="PROP">center.y</field>
+<value name="APRIL_TAG_DETECTION">
+<block type="variables_get" id="qhpy*!=-hz2CMf^^/ggo">
+<field name="VAR" id="/E}+IuH#GzXH*wTTd2OC">myAprilTagDetection</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id="tK!5NodK,*5^AICxdce!">
+<field name="NUM">6</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="~M#/7AO`AlZxv*GUAt)L">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD4">
+<block type="text" id="E*rK!OemibT*MuVqjt%z">
+<field name="TEXT">(pixels)</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</statement>
+<next>
+<block type="telemetry_addLine" id="*8sh0i~StbAzE/aV%$b}">
+<value name="TEXT">
+<shadow type="text" id="-w596TF0Mjdl,g-+47m6">
+<field name="TEXT"/>
+</shadow>
+</value>
+<next>
+<block type="telemetry_addLine" id="@*rxO(;uU0XE9@*#TWXs">
+<value name="TEXT">
+<shadow type="text" id="J!ghja+G#qZ7}wrZ)FHC">
+<field name="TEXT">key:</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_addLine" id="}c,_!F@$P{fx#.^0H6U3">
+<value name="TEXT">
+<shadow type="text" id="A`)mvp8m*V18;Zop^10Z">
+<field name="TEXT">XYZ = X (Right), Y (Forward), Z (Up) dist.</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_addLine" id="br,2B4PoUjY_%UOdQ~8!">
+<value name="TEXT">
+<shadow type="text" id="=[N$CoF`a}90U^ptK-aa">
+<field name="TEXT">PRY = Pitch, Roll &amp; Yaw (XYZ Rotation)</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_addLine" id="d_|.ov9Zl/+,(o:5k)8Q">
+<value name="TEXT">
+<shadow type="text" id="7n2Hfiv9|Ud.72w7k1yx">
+<field name="TEXT">RBE = Range, Bearing &amp; Elevation</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="=|nb_M3n[QrI`F$U?CV?" x="-46" y="-512">
+<field name="NAME">InitAprilTag</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="variables_set" id="E1=Z!IHPjm_KD{J.Tdbq">
+<field name="VAR" id="yo}_fzMzDCJOJx*aKS1^">myAprilTagProcessor</field>
+<comment pinned="false" h="150" w="325">Create the AprilTag processor and assign it to a variable.</comment>
+<value name="VALUE">
+<block type="aprilTagProcessor_easyCreateWithDefaults" id="YI~_7-PIEN$6[gF$%TYj"/>
+</value>
+<next>
+<block type="controls_if" id="-.?U-_Voq=Ekg8gtDI%3">
+<value name="IF0">
+<block type="variables_get" id="{|)!0bW4Ql}8K*!,6Jdu">
+<field name="VAR" id="@fYz$C+v{8)_9]-.|R~M">CAMERA_DLC</field>
+</block>
+</value>
+<statement name="DO0">
+<block type="variables_set" id="HORumRb{sW9ZpUB~:ZI2">
+<field name="VAR" id="TEdL#f*^Xu#p)|Zu^+cD">myVisionPortal</field>
+<comment pinned="false" h="150" w="325">Create a VisionPortal, with the specified webcam name and AprilTag processor, and assign it to a variable.</comment>
+<value name="VALUE">
+<block type="visionPortal_easyCreateWithDefaults_oneProcessor" id="(@m#4nsq_ToZGB)MEN,|">
+<value name="CAMERA">
+<shadow type="navigation_webcamName" id="GDbY|m7=B^@1O#90h7|5">
+<field name="WEBCAM_NAME">Webcam 1</field>
+</shadow>
+</value>
+<value name="VISION_PROCESSOR">
+<block type="variables_get" id="vg{*V004-^f6Q7M0wKBp">
+<field name="VAR" id="yo}_fzMzDCJOJx*aKS1^">myAprilTagProcessor</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="WtpyD@tEu+EoY=P9iY,D" deletable="false" x="12" y="-237">
+<field name="NAME">runOpMode</field>
+<comment pinned="false" h="45" w="532">This function is executed when this OpMode is selected from the Driver Station.</comment>
+<data>{"commentPositionLeft":416,"commentPositionTop":-11}</data>
+<statement name="STACK">
+<block type="visionPortalBuilder_create_assign" id="2ag2qqkish2j/;|coCj_">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+<comment pinned="false" h="150" w="325">Create a VisionPortal.Builder object so you can specify attributes about the cameras.</comment>
+<next>
+<block type="visionPortalBuilder_setCamera" id="F`8G{:0c^skP/LsCx+I9">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+<comment pinned="false" h="150" w="325">Set the camera to the specified webcam name.</comment>
+<value name="CAMERA">
+<shadow type="navigation_webcamName" id="]|_iK8d6Ev$k~nKi,]4L">
+<field name="WEBCAM_NAME">Webcam 1</field>
+</shadow>
+</value>
+<next>
+<block type="visionPortalBuilder_setStreamFormat" id="+,s{qP~+Mq_mLABIAfU^">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+<comment pinned="false" h="150" w="325">Set the stream format.</comment>
+<value name="STREAM_FORMAT">
+<shadow type="visionPortal_typedEnum_streamFormat" id="yCYN;)FE2bGXmRJB7Lk:">
+<field name="STREAM_FORMAT">YUY2</field>
+</shadow>
+</value>
+<next>
+<block type="visionPortalBuilder_enableLiveView" id="H+0NNZ!=%JfNX%8(:~4o">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+<comment pinned="false" h="150" w="325">Enable the live camera preview.</comment>
+<value name="ENABLE_CAMERA_MONITORING">
+<shadow type="logic_boolean" id="|X9tqhu?OV].StyLA;]4">
+<field name="BOOL">TRUE</field>
+</shadow>
+</value>
+<next>
+<block type="visionPortalBuilder_setCameraResolution" id="3uCx+u`Ayt{dI]j[]L@0">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+<comment pinned="false" h="150" w="325">Set the camera resolution.</comment>
+<value name="CAMERA_WIDTH">
+<shadow type="math_number" id="m[E]*|MgJ2cAORqB@d1U">
+<field name="NUM">1280</field>
+</shadow>
+</value>
+<value name="CAMERA_HEIGHT">
+<shadow type="math_number" id="^%JOZq5e^Fp[nUjuTb[o">
+<field name="NUM">720</field>
+</shadow>
+</value>
+<next>
+<block type="variables_set" id="S%dsKe#W[BD2A#fd`f/m">
+<field name="VAR" id="TEdL#f*^Xu#p)|Zu^+cD">myVisionPortal</field>
+<comment pinned="false" h="150" w="325">Build the VisionPortal object and assign it to a variable.</comment>
+<value name="VALUE">
+<block type="visionPortalBuilder_build" id="+HS]wv]Dy(:9IvMU#Mjd">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="il1lLviOYGjBJ1;RM?Ae">
+<field name="VAR" id="@fYz$C+v{8)_9]-.|R~M">CAMERA_DLC</field>
+<value name="VALUE">
+<block type="logic_boolean" id="6{[GYJX:~FJd$Ou,4Gp%">
+<field name="BOOL">TRUE</field>
+</block>
+</value>
+<next>
+<block type="linearOpMode_waitForStart" id="qu(df.)V3%GDsI@4]MP:">
+<next>
+<block type="servoController_pwmEnable" id="k|8^lm!I7E7WG7ox}tzT">
+<field name="IDENTIFIER">ControlHubAsServoController</field>
+<data>{"IDENTIFIER":"Control Hub"}</data>
+<next>
+<block type="dcMotor_setProperty_Direction" id="O~`M~4e)![zeo!{aim(6">
+<field name="IDENTIFIER">moteur1AsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"moteur 1"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="8yphK1Z8r4i7*?+Ib~HI">
+<field name="DIRECTION">REVERSE</field>
+</shadow>
+</value>
+<next>
+<block type="servo_setProperty_Direction" id="QE/!|qj7k]9m23y}}(3.">
+<field name="IDENTIFIER">bagetteAsServo</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"bagette"}</data>
+<value name="VALUE">
+<shadow type="servo_typedEnum_direction" id="J:/?n*xqWq#aG_#gB5gN">
+<field name="DIRECTION">REVERSE</field>
+</shadow>
+</value>
+<next>
+<block type="comment" id="Lc#BFtj*NTB48YL;eBl.">
+<field name="COMMENT">Put initialization blocks here.</field>
+<next>
+<block type="controls_if" id="}Q?5mbxSO8Di;i!__6[y">
+<comment pinned="false" h="80" w="160">Po
+ll</comment>
+<data>{"commentPositionLeft":-40,"commentPositionTop":-105}</data>
+<value name="IF0">
+<block type="linearOpMode_opModeIsActive" id=")o%YFX/#9kvv^sgXr4~5"/>
+</value>
+<statement name="DO0">
+<block type="comment" id="(rU-p_T_/B|vExcs}liL">
+<field name="COMMENT">Put run blocks here.</field>
+<next>
+<block type="controls_whileUntil" id="^mhG%dA)WVRi?T$A353O">
+<field name="MODE">WHILE</field>
+<value name="BOOL">
+<block type="linearOpMode_opModeIsActive" id=")060V6SF+5|gvCX(E^Zn"/>
+</value>
+<statement name="DO">
+<block type="comment" id="KUXwa(c-Gr+hQ*J;9EZ,">
+<field name="COMMENT">Put loop blocks here.</field>
+<next>
+<block type="variables_set" id="p7dMA[/vLEwVR3W{|ui_">
+<field name="VAR" id="A]ECng=4PdB[8_%x.-r=">y</field>
+<value name="VALUE">
+<block type="math_single" id="L~QNj?,q[zQU1)W64BR:">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">9</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="zOAc(cNI`v64zj[fV=x?">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="FBp*vF-fO`Rh;:a`CvVW">
+<field name="VAR" id="dx:]C#k,:$sM._b[ZTiP">x</field>
+<value name="VALUE">
+<block type="math_single" id="pQYKwTcKJz{2OmTl`uFT">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number">
+<field name="NUM">9</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="09;QPZdtK+*y`VF7@3hk">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickX</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="dcMotor_setDualProperty_Number" id="][(vrZJv1yx+C;UO1X1$">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">moteur1AsDcMotor</field>
+<field name="IDENTIFIER2">moteurlesecondAsDcMotor</field>
+<data>{"IDENTIFIER1":"moteur 1","IDENTIFIER2":"moteur le second"}</data>
+<value name="VALUE1">
+<shadow type="math_number">
+<field name="NUM">-0.5</field>
+</shadow>
+<block type="math_arithmetic" id=";w5gB=jy_egg^)348sB2">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id="_5Pex[(m~4Dte9,#mSI=">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="K=tP/Ap(^af}a85f7)|d">
+<field name="VAR" id="A]ECng=4PdB[8_%x.-r=">y</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="U[GQECs.QRmQ]p-M!{fE">
+<field name="VAR" id="dx:]C#k,:$sM._b[ZTiP">x</field>
+</block>
+</value>
+</block>
+</value>
+<value name="VALUE2">
+<shadow type="math_number">
+<field name="NUM">0.5</field>
+</shadow>
+<block type="math_arithmetic" id=".{bWla@kN/)7!3Z[i325">
+<field name="OP">MINUS</field>
+<value name="A">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="yI^XaIz@LS{vb$M2)vWk">
+<field name="VAR" id="A]ECng=4PdB[8_%x.-r=">y</field>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="3L5f=-nfCsqQ]FQ)FCoE">
+<field name="VAR" id="dx:]C#k,:$sM._b[ZTiP">x</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="dcMotor_setProperty_Number" id="Q%5(37gILR+h9[=x6kx_">
+<field name="IDENTIFIER">brastournerAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"bras tourner"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="k`BO|8htv$w7N[fdmP]-">
+<field name="NUM">1</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="IV@ek[fx+i%WLq~x=R4z">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">RightStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<next>
+<block type="controls_if" id="EDU9[J%%#Hme?~~6@oEe">
+<mutation else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id=",H/r-IwOB_Y*[iaOeF1T">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">X</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="crServo_setProperty_Number" id="FJ|`*{2?XgSrYpPkI:Oq">
+<field name="IDENTIFIER">AviationAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"Aviation"}</data>
+<value name="VALUE">
+<shadow type="math_number" id=".K-d:OKkuJsd(g|xcO|u">
+<field name="NUM">-1</field>
+</shadow>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="crServo_setProperty_Number" id="Z:_-H)Z}N4{}Ox`Hj]t0">
+<field name="IDENTIFIER">AviationAsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"Aviation"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="/X-eBlht1-A.lo$$K;G`">
+<field name="NUM">0</field>
+</shadow>
+</value>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="DEe*,hwm1Tm//yUmZ@:Z">
+<mutation elseif="1" else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="[u6@f?eai]~^(3:.TLMh">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">RightBumper</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="crServo_setProperty_Number" id=")DB]76VqY0Q:#)_j=*8A">
+<field name="IDENTIFIER">bras1AsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"bras1"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="AnDJb#kvf{t#J_Q@`i9p">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</statement>
+<value name="IF1">
+<block type="gamepad_getProperty_Boolean" id="fURBf5;Cxc/1p5[KynS=">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftBumper</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO1">
+<block type="crServo_setProperty_Number" id="[,GN9kz~5U},wCdYVuFW">
+<field name="IDENTIFIER">bras1AsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"bras1"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="=IgoEiW`.f|SB`sa_r:x">
+<field name="NUM">-1</field>
+</shadow>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="crServo_setProperty_Number" id="Te@LfE?R{_SKpAgv|!ai">
+<field name="IDENTIFIER">bras1AsCRServo</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"bras1"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="q^Q/S6r1[Lj7:HWP$:Ex">
+<field name="NUM">0</field>
+</shadow>
+</value>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="haZ,#?%.fPNk5eH9F)R3">
+<mutation else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="dWHV~7QFY;[sb^Vu;MD@">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">B</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="servo_setProperty_Number" id="sF+z$y`?$@Y5FK8|TJGR">
+<field name="IDENTIFIER">bagetteAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"bagette"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="iE)+BqOOrmTKE-Aq{+70">
+<field name="NUM">0.5</field>
+</shadow>
+</value>
+</block>
+</statement>
+<next>
+<block type="controls_if" id="LZ;T#4na;WlL5kI6Dp|*">
+<mutation else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="*}H}S]@g5NU}TKt?1)^7">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">A</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="servo_setProperty_Number" id="4,or_7GtIq{C6II%auAQ">
+<field name="IDENTIFIER">bagetteAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"bagette"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="11e9DP_1c)=3N_`A$=7x">
+<field name="NUM">-0.5</field>
+</shadow>
+</value>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="ACX6V9SNy4=Jc$FnprcV" x="-125" y="1047">
+<field name="NAME">InitTfod</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="tfodProcessorBuilder_create_assign" id="?vkFa|uc!N8PSgmJ1^d}">
+<field name="TFOD_PROCESSOR_BUILDER" id="Y)zm^`#xs%V=F(86)RgW" variabletype="TfodProcessor.Builder">myTfodProcessorBuilder</field>
+<comment pinned="false" h="150" w="325">Create a new TfodProcessor.Builder object.</comment>
+<next>
+<block type="variables_set" id="]0Oe6%[)n3mdiz=lC8Xq">
+<field name="VAR" id="ChHg~O#:|[H2LG,XdK1,">myTfodProcessor</field>
+<value name="VALUE">
+<block type="visionPortalBuilder_build" id="|9a5D16n5*:cKQT7vaJZ">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+</block>
+</value>
+<next>
+<block type="visionPortalBuilder_create_assign" id="06D0|~.wU#I*gaE=P,p[">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+<comment pinned="false" h="150" w="325">Create a VisionPortal.Builder object so you can specify attributes about the cameras.</comment>
+<next>
+<block type="controls_if" id="zu[JeR^W8Rou7n}HX]?y">
+<value name="IF0">
+<block type="variables_get" id="Rh+zH6r{?b#=wiSUaYv1">
+<field name="VAR" id="@fYz$C+v{8)_9]-.|R~M">CAMERA_DLC</field>
+</block>
+</value>
+<statement name="DO0">
+<block type="visionPortalBuilder_setCamera" id="HZ7P@eCrHy_1~k6KSGy,">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+<comment pinned="false" h="150" w="325">Set the camera to the specified webcam name.</comment>
+<value name="CAMERA">
+<shadow type="navigation_webcamName" id="vWmhA;)vv;QD8Bor[jb[">
+<field name="WEBCAM_NAME">Webcam 1</field>
+</shadow>
+</value>
+</block>
+</statement>
+<next>
+<block type="visionPortalBuilder_addProcessor" id="YVE0wn_|K=tb=3qzC5Cv">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+<comment pinned="false" h="150" w="325">Add the TensorFlow Object Detection processor.</comment>
+<value name="VISION_PROCESSOR">
+<block type="variables_get" id=".(+clT)Rb?H_}t`A!8D,">
+<field name="VAR" id="ChHg~O#:|[H2LG,XdK1,">myTfodProcessor</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="67E;#iwPVT[DMouwfM#(">
+<field name="VAR" id="TEdL#f*^Xu#p)|Zu^+cD">myVisionPortal</field>
+<comment pinned="false" h="150" w="325">Build the VisionPortal object and assign it to a variable.</comment>
+<value name="VALUE">
+<block type="visionPortalBuilder_build" id="TGIbjLa}~W3`B-q3tR/z">
+<field name="VISION_PORTAL_BUILDER" id="zEQ=mJ9~n+@%Yb()(|(|" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="eH#xyI*C1e/Y+I=n3vF^" x="-156" y="1334">
+<field name="NAME">do something</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<data>{"commentPositionLeft":-39,"commentPositionTop":-105}</data>
+<statement name="STACK">
+<block type="variables_set" id="D]9%%:r{`IbdR:E%UAQX">
+<field name="VAR" id=",_^f,+Ju(2`!L)^[TzT+">myTfodRecognitions</field>
+<value name="VALUE">
+<block type="tfodProcessor_getRecognitions" id=",uk+cfc+Ha78E.:oW]=S">
+<comment pinned="false" h="150" w="325">Get a list containing the latest recognitions, which may be stale.</comment>
+<value name="TFOD_PROCESSOR">
+<block type="variables_get" id=";!ZI`fk{!kV)p@)4dPAi">
+<field name="VAR" id="ChHg~O#:|[H2LG,XdK1,">myTfodProcessor</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addNumericData_Number" id="K7/}[$q8@;H]v.aLUFOG">
+<value name="KEY">
+<shadow type="text" id="S_dGxn9mXC6CZ{XmN~ej">
+<field name="TEXT">key</field>
+</shadow>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id="ql*$Yvoez!aG*1%^4E$N">
+<field name="NUM">123</field>
+</shadow>
+<block type="lists_length" id="jW{K|xJUTiR`rHO2hcK,">
+<value name="VALUE">
+<block type="variables_get" id="@{CdLVM%)~~pJ`sC*Y{a">
+<field name="VAR" id=",_^f,+Ju(2`!L)^[TzT+">myTfodRecognitions</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="controls_forEach" id="4j@vQFDSt3?`92dnak?=">
+<field name="VAR" id=",_^f,+Ju(2`!L)^[TzT+">myTfodRecognitions</field>
+<value name="LIST">
+<block type="variables_get" id=")nbW~h%_uu`v|xMN%CBG">
+<field name="VAR" id=",_^f,+Ju(2`!L)^[TzT+">myTfodRecognitions</field>
+</block>
+</value>
+<statement name="DO">
+<block type="telemetry_addLine" id="N3++jgpq+L-I%(MlHOZ;">
+<value name="TEXT">
+<shadow type="text" id="$PFcQ?x%5*weP;p}JJ^d">
+<field name="TEXT"/>
+</shadow>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="oqD8,v:pW!NnC18Q*r[0">
+<value name="KEY">
+<shadow type="text" id="I}n*s/5ethI?stMBEEVk">
+<field name="TEXT">key</field>
+</shadow>
+</value>
+<value name="TEXT">
+<block type="text_join" id="8T[sWP_4zyd.~XGLc[78" inline="false">
+<mutation items="4"/>
+<value name="ADD0">
+<block type="tfodRecognition_getProperty_String" id="WYYv4}c#XX)$g=lk{x,^">
+<field name="PROP">Label</field>
+<value name="TFOD_RECOGNITION">
+<block type="variables_get" id="ovz;z|p.Cn+Po.Ls(}Pq">
+<field name="VAR" id="=MF?w.K2eI+s{E;[Al$R">myTfodRecognition</field>
+</block>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="LSxt-7t%yfp04*xj|/*d">
+<field name="TEXT">(</field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber" id="pDPE2@eAg75@(9+Qf@$k" inline="false">
+<value name="NUMBER">
+<shadow type="math_number" id="[]=Ye*S@Cv.ZWwL-A`xc">
+<field name="NUM">0</field>
+</shadow>
+<block type="math_arithmetic" id="M*Gr`df,GLg*%-Kb~q4C">
+<field name="OP">MULTIPLY</field>
+<value name="A">
+<shadow type="math_number" id="4o)NeBDjN90sN2@C8.$|">
+<field name="NUM">1</field>
+</shadow>
+<block type="tfodRecognition_getProperty_Number" id="p+4l$;e|_~)co.+B@wr/">
+<field name="PROP">Confidence</field>
+<value name="TFOD_RECOGNITION">
+<block type="variables_get" id="6Mg7[AbH?Vn_|jEyJY~^">
+<field name="VAR" id="=MF?w.K2eI+s{E;[Al$R">myTfodRecognition</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id=":?::]VO{YHq;N:XLY[[B">
+<field name="NUM">100</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="6NQ[_(OSADw!%Q]8Y#FV">
+<field name="NUM">0</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD3">
+<block type="text" id="*|21cp9y^N7VYO%gP]Sw">
+<field name="TEXT">% Conf. )</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="qei]r*kFw/afJS?N+SGZ">
+<field name="VAR" id="dx:]C#k,:$sM._b[ZTiP">x</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="_G_.lRAXhb7QQrr0ou~)" inline="false">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number" id="MoMSEtx?3E3q/I+Keubn">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="GZKkPdzTmP?zy`LQ#h9R">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id="ArEjM1IjN44IGBpd5I3+">
+<field name="NUM">1</field>
+</shadow>
+<block type="tfodRecognition_getProperty_Number" id="l.5Fi#4xCr+t`j=RC{6]">
+<field name="PROP">Left</field>
+<value name="TFOD_RECOGNITION">
+<block type="variables_get" id="*_;3k[=fZM9PALupxH_g">
+<field name="VAR" id="=MF?w.K2eI+s{E;[Al$R">myTfodRecognition</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="Z2f0|q^Gha+wz`JQ1UB!">
+<field name="NUM">1</field>
+</shadow>
+<block type="tfodRecognition_getProperty_Number" id="1h9DyhEp+U_Wp=*SttcG">
+<field name="PROP">Right</field>
+<value name="TFOD_RECOGNITION">
+<block type="variables_get" id="-m(3`g=hI;]bZp$IeJub">
+<field name="VAR" id="=MF?w.K2eI+s{E;[Al$R">myTfodRecognition</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id=";z8F;$|~j=wW*fd{Z#wW">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<next>
+<block type="variables_set" id="PJTDzx)%v-d|=1g6XYmg">
+<field name="VAR" id="A]ECng=4PdB[8_%x.-r=">y</field>
+<value name="VALUE">
+<block type="math_arithmetic" id="W?~|#jOGYz5^iJ62{]3m" inline="false">
+<field name="OP">DIVIDE</field>
+<value name="A">
+<shadow type="math_number" id="mlzl0F_jfP5(dv$qiWNg">
+<field name="NUM">1</field>
+</shadow>
+<block type="math_arithmetic" id="3DbWU[E*^,CIp_92TBM!">
+<field name="OP">ADD</field>
+<value name="A">
+<shadow type="math_number" id="^CMrF@@:eMm(]8Y3{(lS">
+<field name="NUM">1</field>
+</shadow>
+<block type="tfodRecognition_getProperty_Number" id="SElchUO{c5jz5r6*X+u1">
+<field name="PROP">Top</field>
+<value name="TFOD_RECOGNITION">
+<block type="variables_get" id="laqx]eo]#_mLd8p)3V{3">
+<field name="VAR" id="=MF?w.K2eI+s{E;[Al$R">myTfodRecognition</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="^fvccB)TLX#p%/_1RyNS">
+<field name="NUM">1</field>
+</shadow>
+<block type="tfodRecognition_getProperty_Number" id="?3Mg}fRHApudNBF,t/pP">
+<field name="PROP">Bottom</field>
+<value name="TFOD_RECOGNITION">
+<block type="variables_get" id="pmAc8kQPD~V~y-I=QO(l">
+<field name="VAR" id="=MF?w.K2eI+s{E;[Al$R">myTfodRecognition</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<shadow type="math_number" id="J@weYcv:3EyS!HfT.@:O">
+<field name="NUM">2</field>
+</shadow>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="E(Eb{:5F.K|z3Rz`_N_n">
+<value name="KEY">
+<shadow type="text" id="O-~3wq_[NNi[05ctCFD!">
+<field name="TEXT"> Position</field>
+</shadow>
+<block type="text" id=".HR^e*UdnTM}[fGB}F$i">
+<field name="TEXT"> Position</field>
+</block>
+</value>
+<value name="TEXT">
+<shadow type="text" id="P*GlF{+X8^.l/(NDvPQG">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="f.B_*}@Vqh]P0`@wcgD," inline="false">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="misc_formatNumber" id="tcOnQ9#oYN%!;gmUeNv7">
+<value name="NUMBER">
+<shadow type="math_number" id="q^:_{^zGQ1KBr^-g!,Ic">
+<field name="NUM">0</field>
+</shadow>
+<block type="variables_get" id="fEr}wJ#T+?0^fO2St(2Y">
+<field name="VAR" id="dx:]C#k,:$sM._b[ZTiP">x</field>
+</block>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="?8_GMjC.eoZcKmR3e.:0">
+<field name="NUM">0</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="8nJrk@k:6s$R{=(?vTZ)">
+<field name="TEXT">,</field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber" id="6hz%^TP[r5yV$gEn:Mkq">
+<value name="NUMBER">
+<shadow type="math_number" id="JkT1]TLg2Sm)[)V7Y#i5">
+<field name="NUM">0</field>
+</shadow>
+<block type="variables_get" id="(2lx)W5P(;/M,I5+:/1V">
+<field name="VAR" id="A]ECng=4PdB[8_%x.-r=">y</field>
+</block>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="V^W;Gx$M~P^,hvk!:_K)">
+<field name="NUM">0</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="obOf]2enMCll)qlO7]rU">
+<value name="KEY">
+<shadow type="text">
+<field name="TEXT"> Position</field>
+</shadow>
+<block type="text" id="c5z35s2W`tC^GCI_QPup">
+<field name="TEXT"> Size</field>
+</block>
+</value>
+<value name="TEXT">
+<shadow type="text">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id="WJS-NGdTP|9toa@voqgT" inline="false">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="misc_formatNumber" id="5`ebVEpMh34:Ri4A:4nF">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">0</field>
+</shadow>
+<block type="tfodRecognition_getProperty_Number" id="dxy7J)l`Ln)v#FQ7SovA">
+<field name="PROP">Width</field>
+<value name="TFOD_RECOGNITION">
+<block type="variables_get" id="~P(Fz)m|d=XDxW8[7wgM">
+<field name="VAR" id="=MF?w.K2eI+s{E;[Al$R">myTfodRecognition</field>
+</block>
+</value>
+</block>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="EvesZQ,5ocvt5:;ve#q?">
+<field name="NUM">0</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD1">
+<block type="text" id="vM@0P:%D9PuZL%1q4}p_">
+<field name="TEXT">x</field>
+</block>
+</value>
+<value name="ADD2">
+<block type="misc_formatNumber" id="ji:nQEqSCi9X%AP[kQLj">
+<value name="NUMBER">
+<shadow type="math_number" id="I8KN#j7bZ+r/.qDSvcol">
+<field name="NUM">0</field>
+</shadow>
+<block type="tfodRecognition_getProperty_Number" id="Uk0njTg|oh5nr{]}vQ5s">
+<field name="PROP">Height</field>
+<value name="TFOD_RECOGNITION">
+<block type="variables_get" id="+2NOPRTG*)?N)2#s+Aro">
+<field name="VAR" id="=MF?w.K2eI+s{E;[Al$R">myTfodRecognition</field>
+</block>
+</value>
+</block>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="m9h-M_o1,c_D$f:XsqRJ">
+<field name="NUM">0</field>
+</shadow>
+</value>
+</block>
+</value>
+</block>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="]hn)z:BW.GUOYj$#L8|m" x="-178" y="2934">
+<field name="NAME">Control Robot cool claw</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+</block>
+</xml>
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<Extra>
+<OpModeMeta flavor="TELEOP" group="" autoTransition="" />
+<Enabled value="true" />
+</Extra>

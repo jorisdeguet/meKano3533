@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<Robot type="FirstInspires-FTC">
+    <LynxUsbDevice name="Control Hub Portal" serialNumber="(embedded)" parentModuleAddress="173">
+        <LynxModule name="Control Hub" port="173">
+            <StudicaMaverick name="FRONT LEFT" port="0" />
+            <StudicaMaverick name="FRONT RIGHT" port="1" />
+            <StudicaMaverick name="BACK LEFT" port="2" />
+            <StudicaMaverick name="BACK RIGHT" port="3" />
+            <Servo name="SERVO1" port="0" />
+            <ControlHubImuBHI260AP name="imu" port="0" bus="0" />
+        </LynxModule>
+    </LynxUsbDevice>
+    <Webcam name="CAM" serialNumber="95402860" />
+</Robot>

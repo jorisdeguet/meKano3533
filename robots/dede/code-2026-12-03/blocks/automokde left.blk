@@ -1,0 +1,311 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+<variables>
+<variable id="uRVh@OK|yI2bBj4X%Qu4">runtime</variable>
+<variable id="-d:P|7i0kd!)Rib@NQ:h">FORWARD_SPEED</variable>
+<variable id="L?(xn`IDm/fYc$`:$]*G">TURN_SPEED</variable>
+</variables>
+<block type="procedures_defnoreturn" id="WtpyD@tEu+EoY=P9iY,D" deletable="false" x="25" y="169">
+<field name="NAME">runOpMode</field>
+<comment pinned="true" h="141" w="577">This sample contains the bare minimum Blocks for any regular OpMode. The 3 blue
+Comment Blocks show where to place Initialization code (runs once, after touching the
+DS INIT button, and before touching the DS Start arrow), Run code (runs once, after
+touching Start), and Loop code (runs repeatedly while the OpMode is active, namely not
+Stopped).</comment>
+<data>{"commentPositionLeft":-20,"commentPositionTop":-169}</data>
+<statement name="STACK">
+<block type="comment" id="Lc#BFtj*NTB48YL;eBl.">
+<field name="COMMENT">Put initialization blocks here.</field>
+<next>
+<block type="variables_set" id="`JIG%+WJ3@7!.fYIH9v.">
+<field name="VAR" id="uRVh@OK|yI2bBj4X%Qu4">runtime</field>
+<value name="VALUE">
+<block type="elapsedTime2_create" id="^8R7T853tM9$E({.r:U!"/>
+</value>
+<next>
+<block type="variables_set" id="O6N,]Kj8C{HK^jOrl)gD">
+<field name="VAR" id="-d:P|7i0kd!)Rib@NQ:h">FORWARD_SPEED</field>
+<value name="VALUE">
+<block type="math_number" id="Nxb0{UVZB{grF$.4sWnn">
+<field name="NUM">0.8</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="`09!QkbD#BjST5)8I(o_">
+<field name="VAR" id="L?(xn`IDm/fYc$`:$]*G">TURN_SPEED</field>
+<value name="VALUE">
+<block type="math_number" id="7!#z4m|oH*9e5m{{}7e;">
+<field name="NUM">0.8</field>
+</block>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="ck?0P5nSLq{A9i1}r8qd">
+<field name="IDENTIFIER">moteurleftAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"moteur left"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="ye#PXAbeS+~[%E]JxZv4">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="Ub_l`QavbG@7B+/3mqBa">
+<field name="IDENTIFIER">moteurrightAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"moteur right"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="n(]Pn94diU0~}{,K%7Fj">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id="FJA$,NtcrjdTpT*wI|87">
+<value name="KEY">
+<shadow type="text" id="%ZxPBTA*@r32RB,DoTJ}">
+<field name="TEXT">Status</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="bCM^;eDT%N?X1CR:w{qm">
+<field name="TEXT">Ready to run</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_update" id="exvivmft-pX$n!1,8Ea$">
+<next>
+<block type="linearOpMode_waitForStart" id=":`$wN_ci`O;o6P0~.(+g">
+<next>
+<block type="controls_if" id="}Q?5mbxSO8Di;i!__6[y">
+<value name="IF0">
+<block type="linearOpMode_opModeIsActive" id=")o%YFX/#9kvv^sgXr4~5"/>
+</value>
+<statement name="DO0">
+<block type="comment" id="(rU-p_T_/B|vExcs}liL">
+<field name="COMMENT">Put run blocks here.</field>
+<next>
+<block type="procedures_callnoreturn" id="f:=dz,qr#;ypt+(:-@GK">
+<mutation name="forward"/>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="ANEyx!uyF^C?`m%LP|5h" x="502" y="419">
+<field name="NAME">forward</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="controls_if" id="~Xe1Ai[aFLQVEQWj9GV5">
+<value name="IF0">
+<block type="linearOpMode_opModeIsActive" id="w!|=v!F^*MzZT{j:66qp"/>
+</value>
+<statement name="DO0">
+<block type="comment" id="X$3^U`Hq4g!/z^;nxl:%">
+<field name="COMMENT">Step through each leg of the path, ensuring that the OpMode has not been stopped along the way.</field>
+<next>
+<block type="comment" id=";6ztUh#VQ0h=Z%]Hzx(t">
+<field name="COMMENT">Step 1:  Drive forward for 3 seconds.</field>
+<next>
+<block type="dcMotor_setDualProperty_Number" id="Pr#XE;(umFtU*H~WnGXG">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">moteurleftAsDcMotor</field>
+<field name="IDENTIFIER2">moteurrightAsDcMotor</field>
+<data>{"IDENTIFIER1":"moteur left","IDENTIFIER2":"moteur right"}</data>
+<value name="VALUE1">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="7/Fd}Pf~gf*[ARMgqXTS">
+<field name="VAR" id="-d:P|7i0kd!)Rib@NQ:h">FORWARD_SPEED</field>
+</block>
+</value>
+<value name="VALUE2">
+<shadow type="math_number">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="fE%CS6_0xoMK2stXL]dR">
+<field name="VAR" id="-d:P|7i0kd!)Rib@NQ:h">FORWARD_SPEED</field>
+</block>
+</value>
+<next>
+<block type="elapsedTime2_reset" id="N)p.Y$_.U]z1z1EO%mWf">
+<value name="ELAPSED_TIME">
+<block type="variables_get" id="Jd3f(*jSo{HF1+3Zbu41">
+<field name="VAR" id="uRVh@OK|yI2bBj4X%Qu4">runtime</field>
+</block>
+</value>
+<next>
+<block type="controls_whileUntil" id="gPoHV1[OXm3vYLsSF?L}">
+<field name="MODE">WHILE</field>
+<value name="BOOL">
+<block type="logic_operation" id="=48OTPs[+7MF]u9lxfSk" inline="false">
+<field name="OP">AND</field>
+<value name="A">
+<block type="linearOpMode_opModeIsActive" id="}gHOjq$4bfK7#;-j_gL)"/>
+</value>
+<value name="B">
+<block type="logic_compare" id="d)aP;V}I[,jN[8ue4@F*">
+<field name="OP">EQ</field>
+<value name="A">
+<block type="elapsedTime2_getProperty_Number" id="HyJu/P_um!9e;Ib]xjkE">
+<field name="PROP">Seconds</field>
+<value name="ELAPSED_TIME">
+<block type="variables_get" id=";3Y0hPpK`B-9=w41Sjg,">
+<field name="VAR" id="uRVh@OK|yI2bBj4X%Qu4">runtime</field>
+</block>
+</value>
+</block>
+</value>
+<value name="B">
+<block type="math_number" id="EX6b83D:W^J;E4A_`|+t">
+<field name="NUM">10</field>
+</block>
+</value>
+</block>
+</value>
+</block>
+</value>
+<statement name="DO">
+<block type="telemetry_addTextData_All" id="s@FaWNo.[2AM}Oio:shu">
+<value name="KEY">
+<shadow type="text" id="~-oaZhtsrebp-pVPQ]%l">
+<field name="TEXT">Path</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text">
+<field name="TEXT">text</field>
+</shadow>
+<block type="text_join" id=",eWQAhPkEBdMHfY%+hf,">
+<mutation items="3"/>
+<value name="ADD0">
+<block type="text" id=")|bs?t9A:$E[9HAgoqug">
+<field name="TEXT">Leg 1: </field>
+</block>
+</value>
+<value name="ADD1">
+<block type="misc_formatNumber_withWidth" id="8fJ!_gz($xRo,Q7-ZL*k">
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">3.14159265</field>
+</shadow>
+<block type="elapsedTime2_getProperty_Number" id="s.8g0|;MYO9LSIedS?M[">
+<field name="PROP">Seconds</field>
+<value name="ELAPSED_TIME">
+<block type="variables_get" id="HW{1lr}Vp-y+-+2/Sd5d">
+<field name="VAR" id="uRVh@OK|yI2bBj4X%Qu4">runtime</field>
+</block>
+</value>
+</block>
+</value>
+<value name="WIDTH">
+<shadow type="math_number" id=":r1FDoEl+LZFR`]GHGqb">
+<field name="NUM">4</field>
+</shadow>
+</value>
+<value name="PRECISION">
+<shadow type="math_number" id="1w=P)yshwM+xb/[-{Q{J">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</value>
+<value name="ADD2">
+<block type="text" id="qCV|,QjI}d:C$2O/]%%@">
+<field name="TEXT"> S Elapsed</field>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_update" id="MKf*+duM]`j!@Y:xkPwe"/>
+</next>
+</block>
+</statement>
+<next>
+<block type="comment" id="x~e^wNFX{.Cg:3]B~X9C">
+<field name="COMMENT">Step 4:  Stop.</field>
+<next>
+<block type="dcMotor_setDualProperty_Number" id="Uqjm}V;!a;Z/16+]mpH|">
+<field name="PROP">Power</field>
+<field name="IDENTIFIER1">moteurleftAsDcMotor</field>
+<field name="IDENTIFIER2">moteurrightAsDcMotor</field>
+<data>{"IDENTIFIER1":"moteur left","IDENTIFIER2":"moteur right"}</data>
+<value name="VALUE1">
+<shadow type="math_number" id="^|C/BVztqFuSK3Do9^Ur">
+<field name="NUM">0</field>
+</shadow>
+</value>
+<value name="VALUE2">
+<shadow type="math_number" id="mWkxAtjSN){@~ehwywPN">
+<field name="NUM">0</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_addTextData_All" id=":$99Z*l[-0U.ZkOIX|L0">
+<value name="KEY">
+<shadow type="text" id="@4rk0+^0bENGZ8up9Sm}">
+<field name="TEXT">Path</field>
+</shadow>
+</value>
+<value name="TEXT">
+<shadow type="text" id="n5oB||*ZgX5!-+C3UnU!">
+<field name="TEXT">Complete</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_update" id="o,5`*4b){9%dj37?jxJt">
+<next>
+<block type="linearOpMode_sleep_Number" id="dCxg+Pa]?gs19CNcY^}X">
+<value name="MILLISECONDS">
+<shadow type="math_number" id="KhzXxK/gX`SThZ#PE7B4">
+<field name="NUM">1000</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</statement>
+</block>
+</xml>
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<Extra>
+<OpModeMeta flavor="AUTONOMOUS" group="" autoTransition="" />
+<Enabled value="true" />
+</Extra>

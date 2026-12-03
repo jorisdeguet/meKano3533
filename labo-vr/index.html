@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labo VR — terrain FRC</title>
+<!--
+  Simulateur de l'équipe 3533, publié sur le site meKano3533 (menu « Simulateurs 3D et VR »).
+  Simulateur simple d'un terrain FRC, à l'échelle 1, visible au casque (WebXR) ou à l'ordinateur.
+  Bibliothèque : three.js (chargée depuis le CDN jsdelivr, version figée).
+  Les dimensions et éléments de jeu sont APPROXIMATIFS : voir le tableau CONFIG plus bas.
+-->
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d1117;font:14px/1.45 system-ui,sans-serif;color:#eef1f4}
+  #aide{position:absolute;top:12px;left:12px;max-width:340px;background:rgba(13,17,23,.86);border:1px solid #2b333c;border-radius:10px;padding:12px 14px}
+  #aide h1{font-size:17px;margin:0 0 6px}
+  #aide p{margin:0 0 6px}
+  #aide kbd{background:#2b333c;border-radius:4px;padding:0 5px;font:12px ui-monospace,monospace}
+  #aide .etat{color:#ffd84a;font-weight:700}
+  #aide button{margin:4px 4px 0 0;background:#2b333c;color:#eef1f4;border:1px solid #3a434d;border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
+  #aide details{margin-top:6px}
+  #aide summary{cursor:pointer;color:#9aa5b1}
+  #pip{position:absolute;right:12px;bottom:12px;width:320px;height:240px;border:2px solid #ffd84a;border-radius:6px;pointer-events:none}
+  #pipLabel{position:absolute;right:12px;bottom:256px;max-width:420px;text-align:right;color:#ffd84a;font-weight:700;font-size:12px;background:rgba(13,17,23,.7);padding:2px 6px;border-radius:4px}
+  #replier{position:absolute;top:12px;left:12px;display:none}
+  #aide{max-height:calc(100vh - 40px);overflow:auto}
+  #suivi{margin:6px 0;padding:6px 8px;border:1px solid #2b333c;border-radius:8px}
+  #suivi label{display:inline-block;margin:2px 6px 2px 0;font-size:13px}
+  #suivi input[type=number]{width:58px;background:#171d24;color:#eef1f4;border:1px solid #3a434d;border-radius:4px}
+  #editeur{position:absolute;top:12px;right:12px;width:380px;max-height:calc(100vh - 300px);overflow:auto;display:none;background:rgba(13,17,23,.92);border:1px solid #2b333c;border-radius:10px;padding:10px 12px;font-size:13px}
+  #editeur h2{font-size:16px;margin:0 0 4px}#editeur h3{font-size:14px;margin:12px 0 4px;color:#ffd84a}
+  #editeur fieldset{border:1px solid #2b333c;border-radius:8px;margin:6px 0;padding:6px 8px}
+  #editeur label{display:block;color:#9aa5b1;margin:3px 0}
+  #editeur input,#editeur select,#editeur textarea{width:100%;background:#171d24;color:#eef1f4;border:1px solid #3a434d;border-radius:4px;padding:2px 4px;font:inherit}
+  #editeur .grille{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px}
+  #editeur button{background:#2b333c;color:#eef1f4;border:1px solid #3a434d;border-radius:6px;padding:3px 7px;font:inherit;cursor:pointer;margin:3px 3px 0 0}
+  #editeur textarea{font:11px ui-monospace,monospace;margin-top:6px}
+  #editeur .petit{color:#9aa5b1;margin:0 0 6px}
+  #editeur ul{padding-left:16px;margin:0;color:#ff9b9b}
+</style>
+</head>
+<body>
+<div id="aide">
+  <h1>Labo VR — terrain FRC</h1>
+  <p>Terrain du jeu 2026 avec ses 32 AprilTags placés selon la disposition officielle WPILib. Notre robot (n° 3533, rouge) se conduit au clavier, à la manette ou au casque. Les 5 autres robots se promènent.</p>
+  <p>Code WPILib : <span class="etat" id="code">pas de lien (page en local seulement)</span></p>
+  <p>Mode de conduite : <span class="etat" id="mode">swerve (Lulu), relatif au robot</span></p>
+  <p><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>W</kbd><kbd>A</kbd> : déplacer · <kbd>←</kbd><kbd>→</kbd> : tourner ·  <kbd>T</kbd> : swerve ↔ tank · <kbd>G</kbd> : swerve relatif au robot ↔ au terrain · <kbd>V</kbd> : changer de vue · <kbd>F</kbd> (maintenu) : aide à la visée · <kbd>R</kbd> : remettre en place</p>
+  <p>Quest 2 : stick gauche = déplacer, stick droit = tourner, A = swerve ↔ tank, B = changer de place (pilote, sur le robot, atelier, pit), gâchette droite = suivi. Les autres boutons commandent les pièces (voir l’éditeur). À l’atelier : poignée = saisir une caméra ou une pièce, X = ajouter une caméra dans la main, Y = retirer la caméra proche.</p>
+  <div id="suivi"><b>Suivi</b> (F ou gâchette droite, maintenus)<br>
+    <label><input type="radio" name="cible" value="tag" checked> centrer le tag</label>
+    <label><input type="radio" name="cible" value="point"> viser un point décalé du tag</label><br>
+    <label>devant <input id="oDevant" type="number" step="0.1" value="0"></label>
+    <label>droite <input id="oDroite" type="number" step="0.1" value="0.5"></label>
+    <label>haut <input id="oHaut" type="number" step="0.1" value="0"></label> m, vu de face<br>
+    <label><input id="approcher" type="checkbox" checked> s’approcher jusqu’à</label><label><input id="dCible" type="number" step="0.1" value="1.5"> m</label>
+  </div>
+  <p><kbd>C</kbd> : caméra suivante · <kbd>E</kbd> : éditeur du robot · <kbd>1</kbd> à <kbd>7</kbd> : pièces mobiles · <kbd>H</kbd> : montrer ou cacher les humains (1,70 m)</p>
+  <p>Autre terrain : <a href="ftc/">FTC BIOBUZZ 2026-27</a> · <a href="entrainement-visee.html">Entraînement de visée</a></p>
+  <button id="bVue">Vue : tribune</button><button id="bEditeur">Éditeur du robot</button><button id="bMode">Swerve ↔ tank</button><button id="bCacher">Cacher l’aide</button>
+  <details><summary>Le jeu 2026, en bref (à vérifier)</summary>
+    <p>Résumé approximatif, à compléter avec le manuel officiel. Les robots ramassent des balles de mousse (le « carburant ») et les lancent dans le panier de leur alliance (le « hub »). En fin de match, ils grimpent sur une tour. Ici, les balles sont jaunes et les deux paniers sont dessinés aux couleurs des alliances.</p>
+    <p>Les AprilTags (famille 36h11, 16,5 cm) sont à leurs vraies positions : 16 sur les paniers, 8 sur les structures près des murs latéraux, 8 sur les murs d’alliance. Les structures elles-mêmes sont simplifiées.</p>
+  </details>
+  <details><summary>Dimensions utilisées</summary>
+    <p id="dims"></p>
+  </details>
+</div>
+<button id="replier">Aide</button>
+<div id="editeur"></div>
+<div id="pip"></div><div id="pipLabel">Caméra du robot 3533</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three-0.170.0/build/three.module.js",
+  "three/addons/": "./vendor/three-0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
+import { ClientNT4 } from './nt4.js';
+import { Editeur } from './editeur.js';
+import { creerFoule, creerGradins } from './humains.js';
+
+// ---------------------------------------------------------------------------
+// CONFIG : tout ce qui est approximatif est ici. Unités : mètres, secondes.
+// Le terrain est orienté selon x (longueur), z (largeur), y (hauteur).
+// ---------------------------------------------------------------------------
+// Positions des AprilTags et taille du terrain : terrain-2026.json, produit par generer_terrain.py
+// à partir de la disposition officielle WPILib (2026-rebuilt-welded.json).
+const TERRAIN = await (await fetch('terrain-2026.json')).json();
+const CONFIG = {
+  terrain: { longueur: TERRAIN.terrain.length, largeur: TERRAIN.terrain.width, hauteurMur: 0.5 },
+  robot:   { cote: 0.90, hauteur: 0.35, hauteurBumper: 0.13 },   // gabarit avec pare-chocs
+  vitesseMax: 4.0,          // m/s
+  rotationMax: 3.0,         // rad/s
+  hub:     { distanceMur: 4.626, cote: 1.207, hauteur: 1.8 },      // centre déduit des tags du panier ; hauteur approximative
+  balles:  { nombre: 80, diametre: 0.15 },
+  camera:  { hauteur: 0.45, recul: 0.30, champ: 63 },            // caméra du robot (champ vertical en degrés)
+};
+const L = CONFIG.terrain.longueur, W = CONFIG.terrain.largeur;
+document.getElementById('dims').textContent =
+  `Terrain ${L} × ${W} m, murs ${CONFIG.terrain.hauteurMur} m. Robots ${CONFIG.robot.cote} m de côté avec pare-chocs. ` +
+  `Balles de ${CONFIG.balles.diametre * 100} cm. Paniers à ${CONFIG.hub.distanceMur} m du mur. ${TERRAIN.tags.length} AprilTags. Source : ${TERRAIN.source}.`;
+
+// --- Rendu ------------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+document.body.appendChild(renderer.domElement);
+document.body.appendChild(VRButton.createButton(renderer));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1f26);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x404040, 2.2));
+const soleil = new THREE.DirectionalLight(0xffffff, 1.6);
+soleil.position.set(4, 12, 6);
+scene.add(soleil);
+
+// --- Terrain ----------------------------------------------------------------
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, ...o });
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(L, W), mat(0x5a6068));
+sol.rotation.x = -Math.PI / 2;
+scene.add(sol);
+// sol autour du terrain
+const dehors = new THREE.Mesh(new THREE.PlaneGeometry(L + 12, W + 12), mat(0x2a2f36));
+dehors.rotation.x = -Math.PI / 2; dehors.position.y = -0.01;
+scene.add(dehors);
+
+// lignes : centre, et zones d'alliance
+function ligne(x1, z1, x2, z2, couleur) {
+  const g = new THREE.BoxGeometry(Math.max(Math.abs(x2 - x1), .05), .005, Math.max(Math.abs(z2 - z1), .05));
+  const m = new THREE.Mesh(g, mat(couleur));
+  m.position.set((x1 + x2) / 2, .003, (z1 + z2) / 2);
+  scene.add(m);
+}
+ligne(0, -W / 2, 0, W / 2, 0xffffff);
+ligne(-L / 2 + CONFIG.hub.distanceMur - 1, -W / 2, -L / 2 + CONFIG.hub.distanceMur - 1, W / 2, 0x1c64d6);
+ligne(L / 2 - CONFIG.hub.distanceMur + 1, -W / 2, L / 2 - CONFIG.hub.distanceMur + 1, W / 2, 0xd1242f);
+
+// murs en polycarbonate (transparents) et murs d'alliance (stations de pilotage)
+const verre = mat(0xbfe3ff, { transparent: true, opacity: .18, roughness: .1 });
+const h = CONFIG.terrain.hauteurMur;
+for (const z of [-W / 2, W / 2]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(L, h, .05), verre);
+  m.position.set(0, h / 2, z); scene.add(m);
+}
+function murAlliance(x, couleur) {
+  const g = new THREE.Group();
+  const bas = new THREE.Mesh(new THREE.BoxGeometry(.1, .9, W), mat(couleur));
+  bas.position.y = .45; g.add(bas);
+  const haut = new THREE.Mesh(new THREE.BoxGeometry(.05, 1.1, W), verre);
+  haut.position.y = 1.45; g.add(haut);
+  // 3 stations de pilotage (tablettes)
+  for (const z of [-W / 3, 0, W / 3]) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(.6, .05, 1.5), mat(0x3a434d));
+    t.position.set(Math.sign(x) * .35, .95, z); g.add(t);
+  }
+  g.position.x = x;
+  scene.add(g);
+}
+murAlliance(-L / 2, 0x1c64d6);
+murAlliance(L / 2, 0xd1242f);
+
+// paniers (hubs) : une boîte creuse avec un rebord coloré
+function hub(x, couleur) {
+  const { cote, hauteur } = CONFIG.hub;
+  const g = new THREE.Group();
+  const corps = new THREE.Mesh(new THREE.BoxGeometry(cote, hauteur, cote), mat(0x2a2f36, { transparent: true, opacity: .85 }));
+  corps.position.y = hauteur / 2; g.add(corps);
+  const rebord = new THREE.Mesh(new THREE.TorusGeometry(cote * .45, .05, 8, 24), mat(couleur, { emissive: couleur, emissiveIntensity: .4 }));
+  rebord.rotation.x = Math.PI / 2; rebord.position.y = hauteur + .05; g.add(rebord);
+  g.position.x = x;
+  scene.add(g);
+  return { x, z: 0, r: cote * .75 };
+}
+const obstacles = [
+  hub(-L / 2 + CONFIG.hub.distanceMur, 0x1c64d6),
+  hub(L / 2 - CONFIG.hub.distanceMur, 0xd1242f),
+];
+
+// --- Humains de 1,70 m (pour l'échelle) ---------------------------------------
+// Équipes de pilotage derrière les murs d'alliance (pilote et opérateur à chaque station,
+// la place du milieu côté rouge reste libre : c'est la nôtre), arbitres, joueurs humains, gradins.
+const humains = new THREE.Group();
+{
+  const liste = [];
+  for (const [sx, couleur] of [[1, 0xd1242f], [-1, 0x1c64d6]]) {
+    for (const zs of [-W / 3, 0, W / 3]) {
+      const ecart = sx > 0 && zs === 0 ? .65 : .35;
+      for (const dz of [-ecart, ecart]) liste.push({ x: sx * (L / 2 + .75), z: zs + dz, regard: [0, zs], haut: couleur });
+      liste.push({ x: sx * (L / 2 + 1.5), z: zs + .2, regard: [0, zs], haut: 0x30343a });   // l'entraîneur, un pas derrière
+    }
+    liste.push({ x: sx * (L / 2 - .6), z: sx * (W / 2 + .7), regard: [sx * (L / 2 - .6), 0], haut: couleur });   // joueur humain
+  }
+  for (const x of [-4, 4]) for (const sz of [-1, 1])
+    liste.push({ x, z: sz * (W / 2 + .9), regard: [x, 0], haut: 0x151515 });                         // arbitres
+  for (const x of [-1.2, -.6, 3.2, 3.8]) liste.push({ x, z: W / 2 + 2.4, regard: [0, 0], haut: 0xd1242f });   // équipiers au bord du pit
+  humains.add(creerFoule(THREE, liste));
+  humains.add(creerGradins(THREE, -7.5, 7.5, -W / 2 - 3, -1, 4));
+}
+scene.add(humains);
+
+// --- AprilTags (positions officielles) -----------------------------------------
+// Repère WPILib (X, Y, Z) → repère de la scène (x = X − L/2, y = Z, z = −(Y − W/2)).
+const tagsScene = [];
+const cotePlaque = TERRAIN.tailleTag * 10 / 8;        // 8 cases noires + 1 case de marge blanche de chaque côté
+for (const t of TERRAIN.tags) {
+  const c = document.createElement('canvas'); c.width = c.height = 10;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 10, 10);
+  x.fillStyle = '#000';
+  for (let i = 0; i < 64; i++) if (t.bits[i] === '0') x.fillRect(1 + (i % 8), 1 + Math.floor(i / 8), 1, 1);
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+  const g = new THREE.Group();
+  g.position.set(t.x - L / 2, t.z, -(t.y - W / 2));
+  const [qw, qx, qy, qz] = t.q;
+  g.quaternion.set(qx, qz, -qy, qw);                  // le tag regarde vers son axe +x local
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(cotePlaque, cotePlaque), new THREE.MeshBasicMaterial({ map: tex }));
+  plaque.rotation.y = Math.PI / 2; plaque.position.x = .012;
+  g.add(plaque);
+  const fond = new THREE.Mesh(new THREE.BoxGeometry(.02, .32, .32), mat(0xdfe3e8));
+  g.add(fond);
+  scene.add(g);
+  if (t.z < 1) {                                       // tags bas : un poteau simple pour les tenir (structure simplifiée)
+    const poteau = new THREE.Mesh(new THREE.BoxGeometry(.06, t.z - .16, .06), mat(0x6b737c));
+    poteau.position.set(g.position.x, (t.z - .16) / 2, g.position.z);
+    scene.add(poteau);
+  }
+  const normale = new THREE.Vector3(1, 0, 0).applyQuaternion(g.quaternion);
+  tagsScene.push({ id: t.id, pos: g.position.clone(), normale });
+}
+
+// --- Balles ----------------------------------------------------------------
+const rb = CONFIG.balles.diametre / 2;
+const balles = [];
+const ballesMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(rb, 12, 8), mat(0xffd84a, { roughness: .6 }), CONFIG.balles.nombre);
+scene.add(ballesMesh);
+for (let i = 0; i < CONFIG.balles.nombre; i++) {
+  balles.push({ x: (Math.random() - .5) * 5, z: (Math.random() - .5) * (W - 1), vx: 0, vz: 0 });
+}
+const tmp = new THREE.Object3D();
+function majBalles(dt) {
+  for (let i = 0; i < balles.length; i++) {
+    const b = balles[i];
+    if (b.prise) { tmp.position.set(0, -5, 0); tmp.updateMatrix(); ballesMesh.setMatrixAt(i, tmp.matrix); continue; }   // dans le robot
+    b.x += b.vx * dt; b.z += b.vz * dt;
+    b.vx *= Math.pow(.15, dt); b.vz *= Math.pow(.15, dt);          // frottement
+    if (Math.abs(b.x) > L / 2 - rb) { b.x = Math.sign(b.x) * (L / 2 - rb); b.vx *= -.5; }
+    if (Math.abs(b.z) > W / 2 - rb) { b.z = Math.sign(b.z) * (W / 2 - rb); b.vz *= -.5; }
+    tmp.position.set(b.x, rb, b.z); tmp.updateMatrix();
+    ballesMesh.setMatrixAt(i, tmp.matrix);
+  }
+  ballesMesh.instanceMatrix.needsUpdate = true;
+}
+
+// --- Robots -----------------------------------------------------------------
+function texteTexture(txt, fond) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const x = c.getContext('2d');
+  x.fillStyle = fond; x.fillRect(0, 0, 256, 64);
+  x.fillStyle = '#fff'; x.font = 'bold 44px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(txt, 128, 34);
+  return new THREE.CanvasTexture(c);
+}
+function creerRobot(numero, rouge) {
+  const { cote, hauteur, hauteurBumper } = CONFIG.robot;
+  const couleur = rouge ? '#c22a32' : '#1f5fc9';
+  const g = new THREE.Group();
+  const tex = texteTexture(String(numero), couleur);
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(cote, hauteurBumper, cote),
+    [mat(couleur, { map: tex }), mat(couleur, { map: tex }), mat(couleur), mat(couleur), mat(couleur, { map: tex }), mat(couleur, { map: tex })]);
+  bumper.position.y = .03 + hauteurBumper / 2; g.add(bumper);
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(cote - .16, hauteur - .1, cote - .16), mat(0xb8bec6, { metalness: .4 }));
+  chassis.position.y = .05 + (hauteur - .1) / 2; g.add(chassis);
+  // un mât à l'avant pour voir le sens du robot (+x local = avant)
+  const avant = new THREE.Mesh(new THREE.BoxGeometry(.08, .25, .3), mat(0xffd84a));
+  avant.position.set(cote / 2 - .15, hauteur + .1, 0); g.add(avant);
+  for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const roue = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .04, 12), mat(0x222222));
+    roue.rotation.x = Math.PI / 2; roue.position.set(dx * (cote / 2 - .14), .05, dz * (cote / 2 - .1)); g.add(roue);
+  }
+  scene.add(g);
+  return { g, x: 0, z: 0, cap: 0, vx: 0, vz: 0, w: 0, numero, rouge, cible: null };
+}
+const robots = [];
+const nous = creerRobot(3533, true);
+robots.push(nous);
+const autres = [[1111, true], [2222, true], [4444, false], [5555, false], [6666, false]];
+for (const [n, r] of autres) robots.push(creerRobot(n, r));
+function placerDepart() {
+  const xs = -L / 2 + 1.2;
+  robots.forEach((r, i) => {
+    const rouge = r.rouge, k = robots.filter(o => o.rouge === rouge).indexOf(r);
+    r.x = rouge ? -xs : xs; r.z = (k - 1) * (W / 3); r.cap = rouge ? Math.PI : 0;
+    r.vx = r.vz = r.w = 0; r.cible = null;
+  });
+}
+placerDepart();
+
+// --- Éditeur du robot : caméras fixes et pièces mobiles de notre robot (editeur.js) -----------
+const editeur = new Editeur({ scene, robot: nous.g, mat, panneau: document.getElementById('editeur') });
+let iCam = 0;
+const camActive = () => editeur.cameras[Math.min(iCam, editeur.cameras.length - 1)]?.cam ?? null;
+const panneau = document.getElementById('editeur');
+const basculerEditeur = () => { panneau.style.display = panneau.style.display === 'block' ? 'none' : 'block'; };
+document.getElementById('bEditeur').onclick = basculerEditeur;
+
+// --- Commandes ----------------------------------------------------------------
+let mode = 'swerve';
+let relatifRobot = true;   // swerve : avancer = dans l'axe du robot (G pour passer en relatif au terrain)
+const touches = new Set();
+addEventListener('keydown', e => {
+  if (e.target.closest?.('input, select, textarea')) return;   // on tape dans un champ : pas une commande
+  touches.add(e.code);
+  if (e.code === 'KeyT') changerMode();
+  if (e.code === 'KeyG') { relatifRobot = !relatifRobot; afficherMode(); }
+  if (e.code === 'KeyV') renderer.xr.isPresenting ? changerPlaceVR() : changerVue();
+  if (e.code === 'KeyR') placerDepart();
+  if (e.code === 'KeyC') iCam = (iCam + 1) % Math.max(1, editeur.cameras.length);
+  if (e.code === 'KeyE') basculerEditeur();
+  if (e.code === 'KeyH') humains.visible = !humains.visible;
+});
+addEventListener('keyup', e => touches.delete(e.code));
+addEventListener('blur', () => touches.clear());
+function changerMode() {
+  mode = mode === 'swerve' ? 'tank' : 'swerve';
+  afficherMode();
+}
+function afficherMode() {
+  document.getElementById('mode').textContent = mode === 'swerve'
+    ? 'swerve (Lulu), relatif ' + (relatifRobot ? 'au robot' : 'au terrain') : 'tank (HankLeTank)';
+}
+document.getElementById('bMode').onclick = changerMode;
+const aide = document.getElementById('aide'), replier = document.getElementById('replier');
+document.getElementById('bCacher').onclick = () => { aide.style.display = 'none'; replier.style.display = 'block'; };
+replier.onclick = () => { aide.style.display = 'block'; replier.style.display = 'none'; };
+
+// Réglages du suivi (panneau d'aide)
+const reglage = id => Number(document.getElementById(id).value) || 0;
+const suivi = () => ({
+  cible: document.querySelector('input[name=cible]:checked').value,
+  offset: { devant: reglage('oDevant'), droite: reglage('oDroite'), haut: reglage('oHaut') },
+  approcher: document.getElementById('approcher').checked,
+  distance: reglage('dCible'),
+});
+
+const mortZone = v => Math.abs(v) < .12 ? 0 : v;
+const precedent = {};
+const front = (cle, v) => { const f = v && !precedent[cle]; precedent[cle] = v; return f; };   // vrai au moment de l'appui
+// Lit le clavier, une manette USB (Gamepad API) et les manettes du casque (WebXR).
+// Renvoie avant (−1..1), gauche (−1..1), rotation (−1..1, positif = vers la gauche).
+function lireCommandes() {
+  let av = 0, ga = 0, rot = 0, viser = touches.has('KeyF');
+  if (touches.has('KeyW') || touches.has('KeyZ') || touches.has('ArrowUp')) av += 1;
+  if (touches.has('KeyS') || touches.has('ArrowDown')) av -= 1;
+  if (touches.has('KeyA') || touches.has('KeyQ')) ga += 1;
+  if (touches.has('KeyD')) ga -= 1;
+  if (touches.has('ArrowLeft')) rot += 1;
+  if (touches.has('ArrowRight')) rot -= 1;
+  const session = renderer.xr.getSession();
+  let a = false, b = false, x = false, y = false;
+  if (session) for (const s of session.inputSources) {
+    if (!s.gamepad) continue;
+    const ax = s.gamepad.axes, bt = s.gamepad.buttons;
+    const sx = mortZone(ax[2] || 0), sy = mortZone(ax[3] || 0);
+    if (s.handedness === 'left') { av += -sy; ga += -sx; x = !!bt[4]?.pressed; y = !!bt[5]?.pressed; }
+    if (s.handedness === 'right') { rot += -sx; a = !!bt[4]?.pressed; b = !!bt[5]?.pressed; viser ||= !!bt[0]?.pressed; }
+  }
+  for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) {
+    if (!gp || gp.mapping === 'xr-standard') continue;      // manette USB (F310 en mode X, Xbox…)
+    av += -mortZone(gp.axes[1] || 0); ga += -mortZone(gp.axes[0] || 0); rot += -mortZone(gp.axes[2] || 0);
+    viser ||= !!gp.buttons[5]?.pressed;           // RB
+  }
+  if (front('a', a)) changerMode();
+  if (front('b', b)) changerPlaceVR();
+  const atelierVR = renderer.xr.isPresenting && placesVR[placeVR] === 'atelier';
+  if (atelierVR && front('x', x)) editeur.ajouterCamera(manettes.left?.getWorldPosition(new THREE.Vector3()));
+  if (atelierVR && front('y', y) && manettes.left) editeur.retirerCameraProche(manettes.left.getWorldPosition(new THREE.Vector3()));
+  if (!atelierVR) { front('x', x); front('y', y); }
+  const c = v => Math.max(-1, Math.min(1, v));
+  return { av: c(av), ga: c(ga), rot: c(rot), viser };
+}
+
+// --- Physique très simple ----------------------------------------------------------
+function conduire(r, dt, cmd) {
+  const V = CONFIG.vitesseMax, Wm = CONFIG.rotationMax;
+  let vx, vz, w;
+  if (mode === 'swerve' && r === nous) {
+    if (relatifRobot || cmd.relatifRobot) {
+      // swerve relatif au robot : « avant » = là où regarde le robot
+      const c = Math.cos(r.cap), s = Math.sin(r.cap);
+      vx = (c * cmd.av - s * cmd.ga) * V; vz = (-s * cmd.av - c * cmd.ga) * V;
+    } else {
+      // swerve relatif au terrain vu du pilote : « avant » = vers l'alliance adverse (−x pour les rouges)
+      const sens = r.rouge ? -1 : 1;
+      vx = sens * cmd.av * V; vz = -sens * cmd.ga * V;
+    }
+    w = cmd.rot * Wm;
+  } else {
+    // tank (conduite différentielle) : on avance seulement dans l'axe du robot
+    const v = cmd.av * V; w = (cmd.rot + cmd.ga) * Wm * .8;
+    vx = Math.cos(r.cap) * v; vz = -Math.sin(r.cap) * v;
+  }
+  // accélération limitée, pour que ça ressemble à un robot
+  const k = 1 - Math.pow(.002, dt);
+  r.vx += (vx - r.vx) * k; r.vz += (vz - r.vz) * k; r.w += (w - r.w) * k;
+  r.x += r.vx * dt; r.z += r.vz * dt; r.cap += r.w * dt;
+}
+function promener(r, dt) {
+  if (!r.cible || Math.hypot(r.cible.x - r.x, r.cible.z - r.z) < .5) {
+    r.cible = { x: (Math.random() - .5) * (L - 2), z: (Math.random() - .5) * (W - 1.5) };
+  }
+  const angle = Math.atan2(-(r.cible.z - r.z), r.cible.x - r.x);
+  let d = angle - r.cap; d = Math.atan2(Math.sin(d), Math.cos(d));
+  const av = Math.abs(d) < .6 ? .55 : 0;
+  const sauve = mode; mode = 'tank';
+  conduire(r, dt, { av, ga: 0, rot: Math.max(-1, Math.min(1, d * 1.5)) });
+  mode = sauve;
+}
+function collisions() {
+  const R = CONFIG.robot.cote * .55;
+  for (const r of robots) {
+    r.x = Math.max(-L / 2 + R, Math.min(L / 2 - R, r.x));
+    r.z = Math.max(-W / 2 + R, Math.min(W / 2 - R, r.z));
+    for (const o of obstacles) {
+      const dx = r.x - o.x, dz = r.z - o.z, d = Math.hypot(dx, dz), min = R + o.r;
+      if (d < min && d > 1e-6) { r.x = o.x + dx / d * min; r.z = o.z + dz / d * min; }
+    }
+    for (const b of balles) {                         // le robot pousse les balles
+      if (b.prise) continue;
+      const dx = b.x - r.x, dz = b.z - r.z, d = Math.hypot(dx, dz), min = R + rb;
+      if (d < min && d > 1e-6) {
+        b.x = r.x + dx / d * min; b.z = r.z + dz / d * min;
+        b.vx = r.vx + dx / d * .8; b.vz = r.vz + dz / d * .8;
+      }
+    }
+  }
+  for (let i = 0; i < robots.length; i++) for (let j = i + 1; j < robots.length; j++) {
+    const a = robots[i], b = robots[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), min = 2 * R;
+    if (d < min && d > 1e-6) {
+      const p = (min - d) / 2;
+      a.x -= dx / d * p; a.z -= dz / d * p; b.x += dx / d * p; b.z += dz / d * p;
+    }
+  }
+}
+// Rouleaux d'intake : aspirer les balles proches, ou en rejeter une devant le robot.
+let stock = 0, dernierRejet = 0;
+function intake() {
+  for (const r of editeur.rouleaux()) {
+    if (r.dir > 0) {
+      for (const b of balles) {
+        if (b.prise) continue;
+        if (Math.hypot(b.x - r.pos.x, b.z - r.pos.z) < Math.max(.18, r.largeur / 2) && r.pos.y < .45) { b.prise = true; stock++; }
+      }
+    } else if (stock > 0 && performance.now() - dernierRejet > 300) {
+      const b = balles.find(o => o.prise);
+      if (b) {
+        const c = Math.cos(nous.cap), s = Math.sin(nous.cap);
+        Object.assign(b, { prise: false, x: r.pos.x + c * .2, z: r.pos.z - s * .2, vx: c * 3, vz: -s * 3 });
+        stock--; dernierRejet = performance.now();
+      }
+    }
+  }
+}
+
+// --- Vues ---------------------------------------------------------------------
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .05, 200);
+const joueur = new THREE.Group();     // « chariot » qui porte la caméra (utile en VR)
+joueur.add(camera);
+scene.add(joueur);
+const orbite = new OrbitControls(camera, renderer.domElement);
+const pip = document.getElementById('pip'), pipLabel = document.getElementById('pipLabel');
+const vues = ['tribune', 'pilote', '1re personne', 'derrière le robot', 'atelier', 'pit'];
+let vue = 0;
+function changerVue() {
+  vue = (vue + 1) % vues.length;
+  document.getElementById('bVue').textContent = 'Vue : ' + vues[vue];
+  appliquerVue();
+}
+document.getElementById('bVue').onclick = changerVue;
+function appliquerVue() {
+  joueur.position.set(0, 0, 0); joueur.rotation.set(0, 0, 0); joueur.scale.setScalar(1);
+  orbite.enabled = ['tribune', 'atelier'].includes(vues[vue]);
+  if (vues[vue] === 'tribune') { camera.position.set(0, 9, 11); orbite.target.set(0, 0, 0); orbite.update(); }
+  if (vues[vue] === 'atelier') {
+    camera.position.set(nous.x + 1.3, 1.1, nous.z + 1.3); orbite.target.set(nous.x, .3, nous.z); orbite.update();
+    panneau.style.display = 'block';
+  }
+  if (vues[vue] === 'pilote') { camera.position.set(L / 2 + .7, 1.7, 0); camera.lookAt(0, 0, 0); }
+  if (vues[vue] === 'pit') { camera.position.set(2, 2.4, W / 2 + 4.5); camera.lookAt(0, .3, 0); }
+  pip.style.display = pipLabel.style.display = vues[vue] === '1re personne' ? 'none' : '';
+}
+appliquerVue();
+// En VR, quatre places : derrière le mur rouge (pilote), sur le robot (1re personne), à l'atelier
+// (à côté du robot, en plus petit : le robot paraît deux fois plus grand), au bord du terrain (pit).
+const placesVR = ['pilote', 'sur le robot', 'atelier', 'pit'];
+let placeVR = 0;
+function poserJoueurVR() {
+  joueur.scale.setScalar(1);
+  if (placesVR[placeVR] === 'pilote') { joueur.position.set(L / 2 + .7, 0, 0); joueur.rotation.set(0, Math.PI / 2, 0); }
+  if (placesVR[placeVR] === 'pit') { joueur.position.set(2, 0, W / 2 + 4); joueur.rotation.set(0, 0, 0); }
+  if (placesVR[placeVR] === 'atelier') {
+    joueur.scale.setScalar(.5);
+    const c = Math.cos(nous.cap), s = Math.sin(nous.cap);
+    joueur.position.set(nous.x - c * .9, 0, nous.z + s * .9);         // derrière le robot, le robot devant soi
+    joueur.rotation.set(0, nous.cap - Math.PI / 2, 0);
+  }
+}
+function changerPlaceVR() { placeVR = (placeVR + 1) % placesVR.length; poserJoueurVR(); }
+renderer.xr.addEventListener('sessionstart', () => { camera.position.set(0, 0, 0); poserJoueurVR(); });
+renderer.xr.addEventListener('sessionend', appliquerVue);
+
+// Manettes du casque : une petite boîte pour voir ses mains ; poignée = saisir à l'atelier.
+const manettes = {};
+for (let i = 0; i < 2; i++) {
+  const m = renderer.xr.getController(i);
+  m.add(new THREE.Mesh(new THREE.BoxGeometry(.04, .03, .1), mat(0xeef1f4)));
+  m.addEventListener('connected', e => { manettes[e.data.handedness] = m; m.userData.main = e.data.handedness; });
+  m.addEventListener('squeezestart', () => { if (placesVR[placeVR] === 'atelier') editeur.saisir(m); });
+  m.addEventListener('squeezeend', () => editeur.lacher(m));
+  joueur.add(m);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// --- Vision simulée -------------------------------------------------------------------
+// Tags visibles par une caméra du robot, comme une Limelight (simplifié : dans le champ, de face,
+// à moins de 7 m, sans tester ce qui cache le tag). Pour chaque tag, on donne aussi sa position
+// dans le repère de la caméra, convention Limelight « targetpose_cameraspace » :
+// x à droite, y vers le bas, z devant (m), et le lacet du tag (°, 0 = le tag fait face à la caméra).
+const cibles = new WeakMap();
+const frustum = new THREE.Frustum(), mtmp = new THREE.Matrix4(), vtmp = new THREE.Vector3(), qtmp = new THREE.Quaternion();
+function tagsVus(cam) {
+  if (!cam) return [];
+  cam.updateMatrixWorld();
+  mtmp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(mtmp);
+  const pc = cam.getWorldPosition(new THREE.Vector3());
+  const qInv = cam.getWorldQuaternion(qtmp).clone().invert();
+  const res = [];
+  for (const t of tagsScene) {
+    if (!frustum.containsPoint(t.pos)) continue;
+    vtmp.subVectors(pc, t.pos);
+    const d = vtmp.length();
+    if (d > 7 || vtmp.normalize().dot(t.normale) < .35) continue;
+    const local = t.pos.clone().applyMatrix4(cam.matrixWorldInverse);          // three.js : x droite, y haut, −z devant
+    const n = t.normale.clone().applyQuaternion(qInv);                          // normale du tag, repère caméra three.js
+    const vf = THREE.MathUtils.degToRad(cam.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
+    const ta = 100 * (TERRAIN.tailleTag / d) ** 2 / (4 * Math.tan(hf / 2) * Math.tan(vf / 2));   // % de l'image
+    res.push({ id: t.id, d, ta,
+      tx: THREE.MathUtils.radToDeg(Math.atan2(local.x, -local.z)),
+      ty: THREE.MathUtils.radToDeg(Math.atan2(local.y, -local.z)),
+      // targetpose_cameraspace : [x, y, z, tangage, lacet, roulis] ; normale (nx, nz) en repère Limelight = (n.x, −n.z)
+      pose: [local.x, -local.y, -local.z, 0, THREE.MathUtils.radToDeg(Math.atan2(n.x, n.z)), 0] });
+  }
+  res.sort((a, b) => b.ta - a.ta);            // comme une Limelight : la plus grande cible d'abord…
+  const garde = res.findIndex(v => v.id === cibles.get(cam));
+  if (garde > 0 && res[garde].ta > res[0].ta * .6) res.unshift(res.splice(garde, 1)[0]);   // …mais on garde la précédente si elle reste assez grande
+  cibles.set(cam, res.length ? res[0].id : null);
+  return res;
+}
+// Primitive « point décalé d'un tag », écrite comme on l'écrirait sur le robot à partir de
+// targetpose_cameraspace. Décalage vu de face : devant (vers la caméra), droite, haut (m).
+// Renvoie la position du point dans le repère caméra Limelight, son angle tx (°) et sa distance au sol (m).
+function pointDecale(pose, o) {
+  const [x, y, z, , lacet] = pose, l = THREE.MathUtils.degToRad(lacet);
+  const devant = [Math.sin(l), 0, -Math.cos(l)], droite = [Math.cos(l), 0, Math.sin(l)], haut = [0, -1, 0];
+  const p = [0, 1, 2].map(i => [x, y, z][i] + devant[i] * o.devant + droite[i] * o.droite + haut[i] * o.haut);
+  return { p, tx: THREE.MathUtils.radToDeg(Math.atan2(p[0], p[2])), d: Math.hypot(p[0], p[2]) };
+}
+// Repère visuel du point suivi
+const repere = new THREE.Mesh(new THREE.SphereGeometry(.06, 16, 12), mat(0xff3ec8, { emissive: 0xff3ec8, emissiveIntensity: .8 }));
+repere.visible = false;
+scene.add(repere);
+function placerRepere(cam, pt) {
+  // repère Limelight (x droite, y bas, z devant) → repère caméra three.js (x droite, y haut, −z devant) → monde
+  repere.position.set(pt.p[0], -pt.p[1], -pt.p[2]).applyMatrix4(cam.matrixWorld);
+  repere.visible = true;
+}
+
+// --- Lien avec le code WPILib en simulation (./gradlew simulateJava dans robot-sim/) -------------
+// Le code publie la position du robot (Field2d « Field ») ; la page publie une table par caméra
+// (nom de la caméra dans l'éditeur, « limelight » par défaut), comme de vraies Limelight.
+let clientPublier = null;
+const params = new URLSearchParams(location.search);
+const hoteNT = params.get('nt') || (['localhost', '127.0.0.1'].includes(location.hostname) ? 'localhost' : null);
+let poseCode = null, heurePoseCode = 0, heurePublication = 0;
+const etatCode = document.getElementById('code');
+if (hoteNT) {
+  etatCode.textContent = 'en attente de simulateJava…';
+  clientPublier = new ClientNT4(hoteNT, ['/SmartDashboard/Field/Robot'], (nom, v) => {
+    if (nom === '/SmartDashboard/Field/Robot' && Array.isArray(v) && v.length >= 3) { poseCode = v; heurePoseCode = performance.now(); }
+  }, ok => { etatCode.textContent = ok ? 'connecté' : 'en attente de simulateJava…'; });
+}
+function publierVision(parCamera) {
+  const valeurs = {};
+  for (const { nom, vus } of parCamera) {
+    const v = vus[0], t = `/${nom}/`;
+    Object.assign(valeurs, v
+      ? { [t + 'tv']: 1, [t + 'tx']: v.tx, [t + 'ty']: v.ty, [t + 'ta']: v.ta, [t + 'tid']: v.id }
+      : { [t + 'tv']: 0, [t + 'tx']: 0, [t + 'ty']: 0, [t + 'ta']: 0, [t + 'tid']: -1 });
+    clientPublier.publierTableau(t + 'targetpose_cameraspace', v ? v.pose : [0, 0, 0, 0, 0, 0]);
+  }
+  clientPublier.publier(valeurs);
+}
+
+// --- Boucle -------------------------------------------------------------------
+const horloge = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(horloge.getDelta(), .05);
+  const atelier = renderer.xr.isPresenting ? placesVR[placeVR] === 'atelier' : vues[vue] === 'atelier';
+  editeur.montrerAides(atelier);
+  const cmd = lireCommandes();
+  const cam = camActive();
+  const parCamera = editeur.cameras.map(c => ({ nom: c.cfg.nom, cam: c.cam, vus: tagsVus(c.cam) }));
+  const vus = parCamera.find(c => c.cam === cam)?.vus ?? [];
+
+  // Suivi : centrer le tag, ou un point décalé du tag ; et s'approcher si demandé.
+  const reg = suivi();
+  let pt = null;
+  repere.visible = false;
+  if (vus.length && cam) {
+    pt = reg.cible === 'point' ? pointDecale(vus[0].pose, reg.offset) : { tx: vus[0].tx, d: Math.hypot(vus[0].pose[0], vus[0].pose[2]), p: vus[0].pose };
+    if (reg.cible === 'point') placerRepere(cam, pt);
+  }
+  if (cmd.viser && pt) {
+    cmd.rot = Math.max(-1, Math.min(1, -pt.tx / 20));
+    if (reg.approcher) {
+      cmd.av = Math.abs(pt.tx) < 10 ? Math.max(-.4, Math.min(.4, (pt.d - reg.distance) * .6)) : 0;
+      cmd.ga = 0; cmd.relatifRobot = true;
+    }
+  }
+
+  const codeActif = poseCode && performance.now() - heurePoseCode < 1000;
+  if (codeActif) {
+    // le robot suit la position calculée par le code WPILib (repère WPILib → scène)
+    const x = poseCode[0] - L / 2, z = -(poseCode[1] - W / 2);
+    nous.vx = (x - nous.x) / Math.max(dt, 1e-3); nous.vz = (z - nous.z) / Math.max(dt, 1e-3);
+    nous.x = x; nous.z = z; nous.cap = THREE.MathUtils.degToRad(poseCode[2]);
+  } else if (!atelier) {
+    conduire(nous, dt, cmd);
+  } else {
+    nous.vx = nous.vz = nous.w = 0;                // à l'atelier, le robot reste immobile
+  }
+  const bloquees = renderer.xr.isPresenting && atelier ? new Set(['gauche.poignee', 'droite.poignee', 'gauche.X', 'gauche.Y']) : new Set();
+  editeur.maj(dt, editeur.entreesActives(touches, renderer.xr.getSession()), bloquees);
+  intake();
+
+  if (clientPublier && clientPublier.connecte && performance.now() - heurePublication > 20) {
+    heurePublication = performance.now();
+    publierVision(parCamera);
+    etatCode.textContent = codeActif ? 'connecté : le robot 3533 suit le code' : 'connecté, pas de position reçue';
+  }
+  for (const r of robots) if (r !== nous) promener(r, dt);
+  collisions();
+  majBalles(dt);
+  for (const r of robots) { r.g.position.set(r.x, 0, r.z); r.g.rotation.y = r.cap; }
+  scene.updateMatrixWorld();
+
+  const c = Math.cos(nous.cap), s = Math.sin(nous.cap);
+  if (renderer.xr.isPresenting && placesVR[placeVR] === 'sur le robot' && cam) {
+    const pc = cam.getWorldPosition(new THREE.Vector3());
+    joueur.scale.setScalar(Math.max(pc.y, .1) / 1.6);   // la tête (≈ 1,6 m) se retrouve à la hauteur de la caméra
+    joueur.position.set(pc.x, 0, pc.z);
+    joueur.rotation.set(0, nous.cap - Math.PI / 2, 0);
+  }
+  const nomCam = editeur.cameras[Math.min(iCam, editeur.cameras.length - 1)]?.cfg.nom ?? '—';
+  pipLabel.textContent = !cam ? 'Aucune caméra : en ajouter une dans l’éditeur (E)'
+    : `Caméra « ${nomCam} » (C pour changer) — ` + (vus.length
+      ? 'tags vus : ' + vus.map(v => `${v.id} (tx ${v.tx.toFixed(1)}°, ${v.d.toFixed(1)} m)`).slice(0, 3).join(', ')
+        + (reg.cible === 'point' && pt ? ` · point : tx ${pt.tx.toFixed(1)}°, ${pt.d.toFixed(2)} m` : '')
+        + (stock ? ` · balles : ${stock}` : '')
+      : 'aucun tag' + (stock ? ` · balles : ${stock}` : ''));
+  if (!renderer.xr.isPresenting && vues[vue] === '1re personne' && cam) {
+    cam.getWorldPosition(camera.position); cam.getWorldQuaternion(camera.quaternion);
+  }
+  if (!renderer.xr.isPresenting && vues[vue] === 'derrière le robot') {
+    camera.position.set(nous.x - c * 2.5, 1.6, nous.z + s * 2.5);
+    camera.lookAt(nous.x + c * 2, .3, nous.z - s * 2);
+  }
+
+  renderer.setScissorTest(false);
+  renderer.setViewport(0, 0, innerWidth, innerHeight);
+  renderer.render(scene, camera);
+
+  // incrustation : ce que voit la caméra du robot (comme dans le Driver Station)
+  if (!renderer.xr.isPresenting && cam && pip.style.display !== 'none') {
+    const aides = editeur.cameras.map(k => k.aide.visible);
+    editeur.cameras.forEach(k => { k.aide.visible = false; });
+    const r = pip.getBoundingClientRect(), y = innerHeight - r.bottom;
+    renderer.setScissorTest(true);
+    renderer.setScissor(r.left, y, r.width, r.height);
+    renderer.setViewport(r.left, y, r.width, r.height);
+    renderer.render(scene, cam);
+    renderer.setScissorTest(false);
+    editeur.cameras.forEach((k, i) => { k.aide.visible = aides[i]; });
+  }
+});
+</script>
+</body>
+</html>

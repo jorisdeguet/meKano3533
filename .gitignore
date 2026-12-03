@@ -1,0 +1,11 @@
+_site/
+.jekyll-cache/
+exemples/externes/
+vision/.venv/
+__pycache__/
+build/
+.gradle/
+labo-vr/*.pem
+
+# Secrets (mots de passe Wi-Fi) : jamais dans le dépôt, voir le Teams de l’équipe.
+secrets.txt

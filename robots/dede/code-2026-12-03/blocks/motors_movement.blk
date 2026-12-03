@@ -1,0 +1,658 @@
+<xml xmlns="https://developers.google.com/blockly/xml">
+<variables>
+<variable id="Ia,BprFJV82%~JcajkW9">targetPower</variable>
+<variable type="VisionPortal.Builder" id="mHVU+PfT1VFY{vJw((`O">myVisionPortalBuilder</variable>
+</variables>
+<block type="distanceSensor_getDistance" id="5cirN]4G*I[N}A@IjAHE" x="-364" y="79">
+<field name="IDENTIFIER">sensorAsDistanceSensor</field>
+<data>{"IDENTIFIER":"sensor"}</data>
+<value name="DISTANCE_UNIT">
+<shadow type="navigation_typedEnum_distanceUnit" id="$0%t]?.SGz[K:~OT~8Lk">
+<field name="DISTANCE_UNIT">CM</field>
+</shadow>
+</value>
+</block>
+<block type="procedures_defnoreturn" id="$.zNA3(]$%RpG+KYWM)Y" x="302" y="87">
+<field name="NAME">runOpMode2</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="visionPortalBuilder_setCamera" id="dQHQmMr2K|3NY78!gt;s">
+<field name="VISION_PORTAL_BUILDER" id="mHVU+PfT1VFY{vJw((`O" variabletype="VisionPortal.Builder">myVisionPortalBuilder</field>
+<value name="CAMERA">
+<shadow type="navigation_webcamName" id="Lm2#?wR$i)iCpIBCOAf!">
+<field name="WEBCAM_NAME">Caméra</field>
+</shadow>
+</value>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="WtpyD@tEu+EoY=P9iY,D" deletable="false" x="-92" y="186">
+<field name="NAME">runOpMode</field>
+<comment pinned="false" h="141" w="577">This sample contains the bare minimum Blocks for any regular OpMode. The 3 blue
+Comment Blocks show where to place Initialization code (runs once, after touching the
+DS INIT button, and before touching the DS Start arrow), Run code (runs once, after
+touching Start), and Loop code (runs repeatedly while the OpMode is active, namely not
+Stopped).</comment>
+<data>{"commentPositionLeft":-20,"commentPositionTop":-169}</data>
+<statement name="STACK">
+<block type="comment" id="Lc#BFtj*NTB48YL;eBl.">
+<field name="COMMENT">Put initialization blocks here.</field>
+<next>
+<block type="linearOpMode_waitForStart" id=":`$wN_ci`O;o6P0~.(+g">
+<next>
+<block type="controls_if" id="}Q?5mbxSO8Di;i!__6[y">
+<value name="IF0">
+<block type="linearOpMode_opModeIsActive" id=")o%YFX/#9kvv^sgXr4~5"/>
+</value>
+<statement name="DO0">
+<block type="comment" id="(rU-p_T_/B|vExcs}liL">
+<field name="COMMENT">Put run blocks here.</field>
+<next>
+<block type="controls_whileUntil" id="^0Kagy/e+Ea{rbZPv2G6">
+<field name="MODE">WHILE</field>
+<value name="BOOL">
+<block type="linearOpMode_opModeIsActive" id="e)cr{!2VIET83s,JWC.="/>
+</value>
+<statement name="DO">
+<block type="comment" id="Jh/;L$n@JuX8AQJDFCul">
+<field name="COMMENT">Put loop blocks here.</field>
+<next>
+<block type="variables_set" id="3tOJu:TvV},*/9:/uWTg">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+<value name="VALUE">
+<block type="math_single" id="W:n3amA?}vwX*np1_!Ap">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="q7scNEWV*atHYa]I:RXU">
+<field name="NUM">9</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="%ZPz7EE4i]-l$-%d9?(v">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">RightStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="dcMotor_setProperty_Number" id=":=6VGJ?rgqWjHv3o^{d7">
+<field name="IDENTIFIER">moteurleftAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur left"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="ug~00%^M%cT+q#LGoudV">
+<field name="NUM">1</field>
+</shadow>
+<block type="variables_get" id="nMS6O=j$|PR1dXy,=:_?">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+</value>
+<next>
+<block type="variables_set" id="TdtX!ki7hJ?^u]t|}}[~">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+<value name="VALUE">
+<block type="math_single" id="lmVcOWr1qi?97O!T%#R~">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id="4yY}Aio2~|2C!:Ea|-/t">
+<field name="NUM">9</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="1qV2CT+4zF[kKqFEY,]_">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="dcMotor_setProperty_Number" id="a;#QzkvUU.oHi%bB[O66">
+<field name="IDENTIFIER">moteurrightAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur right"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="Q0lFQM5BD{i2oCUN`wY7">
+<field name="NUM">-1</field>
+</shadow>
+<block type="variables_get" id="raP,|VGO*Hl~!flR)oC0">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+</value>
+<next>
+<block type="controls_if" id="%#^oL!k`nErw0BPUPDLL">
+<mutation elseif="1" else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id=":B(e^:96m:KCZVfu,wd7">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">A</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="dcMotor_setProperty_Direction" id="p4ccchFWWk_tGkb)=/11">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="`@)hMRY?N)+ivoPCY:g{">
+<field name="DIRECTION">REVERSE</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Number" id="0_M]Dy{[xZ#x!hBdoFqe">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="math_number" id=":PnkeUJSEy!%,GG}NJ|8">
+<field name="NUM">0.6</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</statement>
+<value name="IF1">
+<block type="gamepad_getProperty_Boolean" id="kI3Hu#W5P3xwqPuU1t_c">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">B</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<statement name="DO1">
+<block type="dcMotor_setProperty_Direction" id="xN}aB{hKo,5%l_K]w$HV">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="X^(DQKYd+d+po%26GG#*">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Number" id="JzFa;32-Xg,ep6;o^-|D">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="yVupwty$EZ8FVAR+nvr3">
+<field name="NUM">0.6</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="dcMotor_setProperty_Number" id="S|6mn8iq-i#umGv5u4JJ">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="R#)U!~sde]JKpdfWqtB.">
+<field name="NUM">0</field>
+</shadow>
+</value>
+</block>
+</statement>
+<next>
+<block type="telemetry_addNumericData_Number" id="bOQX3L4pRhsG|9!OCNTK">
+<value name="KEY">
+<shadow type="text" id="Bn4cb1l}8ops?[8n=g%l">
+<field name="TEXT">key</field>
+</shadow>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id="vQFc$|+/h`^qf+_E]VZ8">
+<field name="NUM">123</field>
+</shadow>
+<block type="dcMotor_getProperty_Number" id="Ti#0_f{w(@LbKfM17|qH">
+<field name="IDENTIFIER">moteurleftAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur left"}</data>
+</block>
+</value>
+<next>
+<block type="telemetry_addNumericData_Number" id="6M,`xQh,vt$Q=[)(IGXE">
+<value name="KEY">
+<shadow type="text" id="Pf*0Xq@$O|z/mWWK~7H,">
+<field name="TEXT">key</field>
+</shadow>
+<block type="variables_get" id="QAuK2bTuL@|79cWjqC3+">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id="Q8LxK?RJCu?6MAO9i7aw">
+<field name="NUM">123</field>
+</shadow>
+</value>
+<next>
+<block type="telemetry_addNumericData_Number" id="dv*cMkb7Sx,pp4AT!_?-">
+<value name="KEY">
+<shadow type="text" id="*I|PYzsb*}Q|i]*KM+H$">
+<field name="TEXT">key</field>
+</shadow>
+</value>
+<value name="NUMBER">
+<shadow type="math_number">
+<field name="NUM">123</field>
+</shadow>
+<block type="dcMotor_getProperty_Number" id="WN=nqkWr`~T42uy!@JpA">
+<field name="IDENTIFIER">moteurrightAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur right"}</data>
+</block>
+</value>
+<next>
+<block type="telemetry_addNumericData_Number" id="(N[wr-q/:`C}GYvC[H2X">
+<value name="KEY">
+<shadow type="text" id="*KN2wzvXwr|Un.pkK%|M">
+<field name="TEXT">target power</field>
+</shadow>
+<block type="variables_get" id="42{=yi5E!wunaXzPCC2b">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id="x-ugyHHW@4tPh6NcQ}=S">
+<field name="NUM">123</field>
+</shadow>
+</value>
+<next>
+<block type="controls_if" id="M4c-}BiqNu3!Sc`jsKKk">
+<mutation elseif="1" else="1"/>
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="SfH1L3X=B!XP,xOJjj^S">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">A</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="servo_setProperty_Number" id="J]?*4x53,aA8lje-c/90">
+<field name="IDENTIFIER">plswokAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"pls wok"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="?iL0`EoJjN-]c0q8n0Zs">
+<field name="NUM">0.5</field>
+</shadow>
+</value>
+</block>
+</statement>
+<value name="IF1">
+<block type="gamepad_getProperty_Boolean" id="d3iJ(C[{dR5W=E^kinC8">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">X</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO1">
+<block type="servo_setProperty_Number" id="w.Ug15%)I{9yS$F6Px;h">
+<field name="IDENTIFIER">plswokAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"pls wok"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="H=lmXyzrtbT@6|,6z`rg">
+<field name="NUM">0</field>
+</shadow>
+</value>
+</block>
+</statement>
+<statement name="ELSE">
+<block type="controls_if" id="jk|OKOP+4s}p7a4I/Ix!">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="4KYod.kC,R.nF#YN)836">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">B</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="servo_setProperty_Number" id="F{WQ|/FD01g$U-d`#A:8">
+<field name="IDENTIFIER">plswokAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"pls wok"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="w=~8GPV|qUj{oOc8.+X#">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</statement>
+</block>
+</statement>
+<next>
+<block type="telemetry_addNumericData_Number" id="K#MhFq2kh6l6-]!+=Pmw">
+<value name="KEY">
+<shadow type="text" id="ysX9nHc7)YWwn`4B~lIX">
+<field name="TEXT">pls wok</field>
+</shadow>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id="JF2Db1xM[ph2Bay%z2k@">
+<field name="NUM">123</field>
+</shadow>
+<block type="servo_getProperty_Number" id=";U+gb;![jOBT(`SHKkt-">
+<field name="IDENTIFIER">plswokAsServo</field>
+<field name="PROP">Position</field>
+<data>{"IDENTIFIER":"pls wok"}</data>
+</block>
+</value>
+<next>
+<block type="telemetry_addNumericData_Number" id="w.rSkDR2uCc0/dNQp.LD">
+<value name="KEY">
+<shadow type="text" id="NgF?5tDKfuH37|2/,n%*">
+<field name="TEXT">Distance CM</field>
+</shadow>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id="?S.bZj$Q)Z(9X*u3jpye">
+<field name="NUM">123</field>
+</shadow>
+<block type="distanceSensor_getDistance" id="V:!1cQ-9P*@KyXW[+rgV">
+<field name="IDENTIFIER">sensorAsDistanceSensor</field>
+<data>{"IDENTIFIER":"sensor"}</data>
+<value name="DISTANCE_UNIT">
+<shadow type="navigation_typedEnum_distanceUnit" id="WsLE9M2@Ywjft*-s^pM0">
+<field name="DISTANCE_UNIT">CM</field>
+</shadow>
+</value>
+</block>
+</value>
+<next>
+<block type="telemetry_update" id="exvivmft-pX$n!1,8Ea$"/>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="procedures_defnoreturn" id="(8*e6l(mrby}GwW~PN$X" x="675" y="297">
+<field name="NAME">runOpMode3</field>
+<comment pinned="false" h="80" w="160">Describe this function...</comment>
+<statement name="STACK">
+<block type="linearOpMode_waitForStart" id="8Rx{rSIW).+T2.!.!:bw">
+<next>
+<block type="controls_if" id="uR!)b$ruh9]k,NJYESOm">
+<value name="IF0">
+<block type="linearOpMode_opModeIsActive" id="!@_@K{t,W5+jGoNp*=rp"/>
+</value>
+<statement name="DO0">
+<block type="controls_whileUntil" id="DloE=UC|KU54^#U=Yp+V">
+<field name="MODE">WHILE</field>
+<value name="BOOL">
+<block type="linearOpMode_opModeIsActive" id="L3/JyQ;#(mKgJU(hR*(P"/>
+</value>
+</block>
+</statement>
+</block>
+</next>
+</block>
+</statement>
+</block>
+<block type="colorSensor_getProperty_Number" id="O/13/-0U^PRF[5Y`QonP" x="541" y="554">
+<field name="IDENTIFIER">sensorAsColorSensor</field>
+<field name="PROP">Blue</field>
+<data>{"IDENTIFIER":"sensor"}</data>
+</block>
+<block type="linearOpMode_waitForStart" id="IHKpA3ECf1IW,X(z|SeD" x="764" y="547">
+<next>
+<block type="controls_if" id="[[uR,ue^zuMz}[@fXhzk">
+<value name="IF0">
+<block type="linearOpMode_opModeIsActive" id="zsExkF0W1X[UFG#J:]%b"/>
+</value>
+<statement name="DO0">
+<block type="controls_whileUntil" id="6#jUa`h):m,`f{y4}9tB">
+<field name="MODE">WHILE</field>
+<value name="BOOL">
+<block type="linearOpMode_opModeIsActive" id="E)SV$)#`8lL;N@g?Ith1"/>
+</value>
+</block>
+</statement>
+</block>
+</next>
+</block>
+<block type="gamepad_getProperty_Number" id="Oa)hMVz}eWMsw4]onSX~" x="-478" y="712">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+<block type="controls_if" id="wls-qeOK8okBnFFF[DFD" x="625" y="661">
+<value name="IF0">
+<block type="gamepad_getProperty_Boolean" id="Qjn$cw{s|m.xqgit=DdO">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">A</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+<statement name="DO0">
+<block type="dcMotor_setProperty_Number" id="+1,hfPva$U;p2x6wX3J*">
+<field name="IDENTIFIER">moteurleftAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur left"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="=,=fv[7jqQcm?@ZeGOq,">
+<field name="NUM">0.5</field>
+</shadow>
+</value>
+</block>
+</statement>
+</block>
+<block type="gamepad_getProperty_Number" id="u}/rtG*|Z%]z-_r1C8j{" x="-617" y="739">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+<block type="telemetry_addNumericData_Number" id="fXs,2~InM2Ft#E=AV@vH" x="421" y="689">
+<value name="KEY">
+<shadow type="text" id="Y]!VXn|RW@D0PF2aa3F_">
+<field name="TEXT">key</field>
+</shadow>
+<block type="variables_get" id="gquR2A@JK}K*R;#lCq-E">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id="IzWz1QWX7{5UfK0sJ*%:">
+<field name="NUM">123</field>
+</shadow>
+</value>
+</block>
+<block type="gamepad_getProperty_Number" id="-,Xl{C)hp_wbbyFb]KYL" x="-607" y="755">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickX</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+<block type="gamepad_getProperty_Number" id="smf5Ifxx-cx2^TV5S.E+" x="-622" y="798">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+<block type="dcMotor_setProperty_Direction" id="eD62QDS,KtVy4~*R[d!8" x="-564" y="843">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="HxRZ=YE#U4D{u#(gl73!">
+<field name="DIRECTION">FORWARD</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Direction" id="-XYPO.0G|b?LD+*qXznm">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Direction</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="dcMotor_typedEnum_direction" id="kN6;gvS/`%1,^z$~].z}">
+<field name="DIRECTION">REVERSE</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+<block type="colorSensor_getProperty_Number" id="|9dS?Xw-,(+NL/r[?X7c" x="878" y="801">
+<field name="IDENTIFIER">sensorAsColorSensor</field>
+<field name="PROP">Blue</field>
+<data>{"IDENTIFIER":"sensor"}</data>
+</block>
+<block type="variables_get" id="UEr;+#bgUDaIWyrH?fMs" x="1176" y="794">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+<block type="dcMotor_setProperty_Number" id="}f?3=+LkmU|Dqdq8r!1R" x="-616" y="933">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="~GL3S[cm`OO6btm!oKc~">
+<field name="NUM">1</field>
+</shadow>
+</value>
+<next>
+<block type="dcMotor_setProperty_Number" id="0ixOimpCBl7UuHX|d.0G">
+<field name="IDENTIFIER">moteurrightAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur right"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="@*@f^-}`7c+Eh4Cc;9DV">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+</next>
+</block>
+<block type="variables_set" id="s+^[{P#k!?!$lwORfS,+" x="430" y="886">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+<value name="VALUE">
+<block type="math_single" id="5{Dzb`r4R?k*Q7jNuG8^">
+<field name="OP">NEG</field>
+<value name="NUM">
+<shadow type="math_number" id=".i7t9MJKNMK[77yKuEFP">
+<field name="NUM">0.1</field>
+</shadow>
+<block type="gamepad_getProperty_Number" id="1%eu%3fn~DM#wZuHg$9.">
+<field name="IDENTIFIER">gamepad2</field>
+<field name="PROP">LeftStickY</field>
+<data>{"IDENTIFIER":"gamepad2"}</data>
+</block>
+</value>
+</block>
+</value>
+<next>
+<block type="dcMotor_setProperty_Number" id="o91P8kz:B?ACoOX]h+Tt">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="x)zm{{/{G}]:(a^7FEWM">
+<field name="NUM">-0.1</field>
+</shadow>
+<block type="variables_get" id="/]vOau9ivO300VL!2Y1W">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+</value>
+</block>
+</next>
+</block>
+<block type="variables_get" id="!FAI,kME|};9}j-kSdw;" x="1097" y="895">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+<block type="dcMotor_getProperty_Number" id="h}]*NJ{upi@AjKw-D*fA" x="1109" y="897">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">Power</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+</block>
+<block type="logic_operation" id="vMR(dRp4]VYh{#1HpWl~" x="383" y="1003">
+<field name="OP">OR</field>
+<value name="B">
+<block type="gamepad_getProperty_Boolean" id="!qQBg{-,kJF6OwE[Ktvx">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">Y</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+</value>
+</block>
+<block type="dcMotor_setProperty_Number" id="15c}{U?W5sh}*B!azx6f" x="-602" y="1090">
+<field name="IDENTIFIER">moteurbrasAsDcMotor</field>
+<field name="PROP">TargetPosition</field>
+<data>{"IDENTIFIER":"moteur bras"}</data>
+<value name="VALUE">
+<shadow type="math_number" id="9#G`7le_=oFUiOh8y{=C">
+<field name="NUM">1</field>
+</shadow>
+</value>
+</block>
+<block type="telemetry_addNumericData_Number" id="cXeHEkT(](v(xLBLc)-X" x="557" y="1205">
+<value name="KEY">
+<shadow type="text" id="[%5{f}=[qm/i*l]6lnfS">
+<field name="TEXT">key</field>
+</shadow>
+<block type="variables_get" id="?K:`0vY+!8Pc?VS{EyvS">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id="gB8NRX6cTSWF7x0=a`JU">
+<field name="NUM">123</field>
+</shadow>
+</value>
+</block>
+<block type="gamepad_getProperty_Boolean" id="Tyt:/OHLt8h{doXYGE}M" x="1545" y="1241">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">A</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+<block type="gamepad_getProperty_Boolean" id="lMtf(gxa)*BGknACCweJ" x="1573" y="1297">
+<field name="IDENTIFIER">gamepad1</field>
+<field name="PROP">A</field>
+<data>{"IDENTIFIER":"gamepad1"}</data>
+</block>
+<block type="telemetry_addNumericData_Number" id="-1NHFGz3b;!gZuo7B%K@" x="1146" y="1379">
+<value name="KEY">
+<shadow type="text">
+<field name="TEXT">target power</field>
+</shadow>
+<block type="variables_get" id="pk?fflgy5-auMbw[b4C{">
+<field name="VAR" id="Ia,BprFJV82%~JcajkW9">targetPower</field>
+</block>
+</value>
+<value name="NUMBER">
+<shadow type="math_number" id=":JdIwM_5qBx.v`]Xej=X">
+<field name="NUM">123</field>
+</shadow>
+</value>
+</block>
+</xml><?xml version='1.0' encoding='UTF-8' standalone='yes' ?><Extra><OpModeMeta flavor="TELEOP" group="" /><Enabled value="true" /></Extra>
