@@ -50,6 +50,7 @@ Un nouveau problème ? Ajoute-le ici avec le lien « ✏️ Modifier cette page 
 | L'OpMode n'est pas dans la liste | La compilation a échoué, ou la liste n'est pas à jour | Recompiler ; ⋮ → **Restart Robot** |
 | Il est dans Autonomous au lieu de TeleOp | `@Autonomous` au lieu de `@TeleOp` (ou `flavor` dans un `.blk`) | Changer, recompiler ou resauver |
 | Le stick reste à 0 | La manette n'est pas déclarée gamepad1 | **Start + A** sur la manette (Start + B pour gamepad2) |
+| Le robot se fige un moment, un moteur tremble, ne s'arrête pas, ou un mode saute plusieurs crans | Une erreur classique dans la boucle (`sleep`, deux valeurs pour un même moteur…) | Voir [Erreurs classiques](notions/erreurs-classiques.md) |
 | Manette pas reconnue | Branchée sur le Control Hub | Les manettes vont sur le **Driver Hub** |
 | « Version mismatch » | Driver Station et Robot Controller de versions différentes | Les mettre à jour ensemble avec REV Hardware Client 2 |
 

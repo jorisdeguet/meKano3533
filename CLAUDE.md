@@ -7,7 +7,7 @@ Ce dépôt **public** documente les robots de l'équipe et sert de **site** (Git
 | Emplacement | Contenu |
 |---|---|
 | `index.md`, `commencer.md`, `problemes.md` | Accueil, parcours des nouveaux, tous les problèmes connus. `_config.yml` configure Jekyll (thème Just the Docs). |
-| `notions/` | Notions de base communes à tous les robots : `code-des-robots.md`, `boucle-robot.md`, `connexions.md` (un schéma par robot), `modes-de-conduite.md`. |
+| `notions/` | Notions de base communes à tous les robots : `code-des-robots.md`, `boucle-robot.md`, `erreurs-classiques.md`, `connexions.md` (un schéma par robot), `modes-de-conduite.md`. |
 | `tutoriels/` | Tutoriels FTC pas à pas (`ftc-1…`, `ftc-2…`, `ftc-3…`) et leurs copies d'écran dans `tutoriels/images/`. |
 | `guide/{mentor,jeune,codeur,assembleur}.md` | Un guide par public. |
 | `ftc/` | Code du REV Control Hub : `teamcode/` (Java, SDK FTC 12) et `blocks/` (`.blk` et leur générateur). |

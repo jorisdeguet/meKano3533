@@ -27,7 +27,7 @@ Bienvenue ! Choisis ton parcours. Chaque parcours tient en une ou deux séances.
 ## 💻 Codeur
 
 1. [Le code des robots](notions/code-des-robots.md) : FTC (Blocks, Java), roboRIO et SystemCore, ce qui se ressemble. **À lire en premier.**
-2. [La boucle du robot](notions/boucle-robot.md), les [connexions](notions/connexions.md) et les [modes de conduite](notions/modes-de-conduite.md).
+2. [La boucle du robot](notions/boucle-robot.md) et ses [erreurs classiques](notions/erreurs-classiques.md), les [connexions](notions/connexions.md) et les [modes de conduite](notions/modes-de-conduite.md).
 3. Le [guide codeur](guide/codeur.md) : les outils à installer.
 4. Le [workflow](WORKFLOW.md) : cloner, coder, déployer, committer.
 5. Les [exemples de code FRC](exemples/README.md) et le [code FTC du dépôt](ftc/README.md).

@@ -70,6 +70,9 @@ Avec le style « commandes » (command-based), le **CommandScheduler** fait tour
 
 ## Pourquoi c'est important
 
+Chaque point ci-dessous a un exemple de code, faux puis corrigé, dans [Erreurs classiques](erreurs-classiques.md).
+
+
 - **Le robot réagit vite** seulement si chaque tour est court. 50 tours par seconde, c'est 20 ms par tour.
 - **On n'attend jamais dans la boucle.** Un `sleep(1000)` dans la boucle, c'est un robot aveugle et sourd pendant une seconde : il ne lit plus la manette et ne peut pas s'arrêter.
 - **Une seule boucle.** Une deuxième boucle `while` cachée dans la première bloque tout le reste (et, en FTC, le bouton STOP).

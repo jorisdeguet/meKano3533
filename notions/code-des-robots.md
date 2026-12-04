@@ -22,6 +22,8 @@ nav_order: 0
 | La manette | `gamepad1.left_stick_y` | `new Joystick(0).getRawAxis(1)` | Pareil |
 | Afficher une valeur | `telemetry.addData("x", x)` → Driver Hub | `SmartDashboard.putNumber("x", x)` → Driver Station, Elastic | Pareil |
 
+Avant d'écrire sa première boucle : [Erreurs classiques](erreurs-classiques.md) (`sleep`, deux sticks pour un moteur…).
+
 {: .astuce }
 Ce qui se transfère d'un robot à l'autre : la **boucle** (lire, calculer, commander), les **calculs** (modes de conduite, mecanum, swerve), le **bridage** de la puissance. Ce qui change : le nom des classes. Voir [La boucle du robot](boucle-robot.md) et [Châssis et modes de conduite](modes-de-conduite.md).
 
