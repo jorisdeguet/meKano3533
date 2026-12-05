@@ -69,6 +69,18 @@ Caméra face à un mur, bien droite, à une distance mesurée au ruban. Mesurer 
 
 </details>
 
+### Voir l'image en H, S ou V
+
+Les boutons **« Voir l'image en »**, sous les étapes, changent l'affichage. C'est la technique classique pour régler une détection de couleur :
+
+- **H : teinte**. Chaque pixel prend sa couleur pure (0° rouge, 60° jaune, 120° vert, 240° bleu). Le gris veut dire « presque pas de couleur » : le blanc, le noir, le gris n'ont pas de vraie teinte.
+- **S : saturation**. Blanc = couleur vive, noir = grisâtre. Un plancher de bois ou un mur sont sombres ici, même s'ils ont la même teinte qu'une balle.
+- **V : valeur**. La luminosité : blanc = clair, noir = sombre. Les ombres se voient tout de suite.
+
+En passant la souris sur l'image, la page donne la couleur du pixel en RGB et en HSV. Elle donne aussi H divisé par 2, comme dans OpenCV et le SDK FTC (de 0 à 180), et S et V de 0 à 255.
+
+Essai du 2026-12-05 sur les balles au sol : les balles de tennis sont à H 67 à 79° et S 50 à 65 %. Les deux grosses balles sont à H 49 à 54° et S 90 %. Le plancher est à H 42° et S 30 %. La teinte sépare les deux sortes de balles, et la saturation écarte le plancher.
+
 ### Étape 3 : la balle
 
 **Pourquoi** : vérifier que la caméra rend bien les couleurs. Une caméra qui voit tout jaune ou tout bleu ratera les éléments de jeu.
