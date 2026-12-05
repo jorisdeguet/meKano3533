@@ -100,6 +100,7 @@ La console est alors sur <http://localhost:18080>. Pour `adb` vers le Control Hu
 
 - ✅ Champ de vision mesuré : **46,4° en largeur, 36,3° en hauteur** en 640 × 480. La focale est d'environ 740 px, alors que le SDK FTC suppose 822 px : les distances d'AprilTag seraient environ 11 % trop grandes. À vérifier sur DeDe.
 - ✅ Balles de tennis : 5 sur 5 trouvées par leur couleur, sans fausse détection. Détails : [Caméra C270](../../vision/camera-c270.md).
+- ✅ AprilTags BIOBUZZ 30 à 33 (autocollant de la ruche rouge) lus à environ 2,8 m par le [testeur de caméra](../../vision/testeur-camera.md#essai-du-2026-12-05). Écarts entre tags conformes au manuel. Distance pas encore comparée au ruban.
 
 ### 2026-12-03 : caméra et AprilTags
 

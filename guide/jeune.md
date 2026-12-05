@@ -33,7 +33,7 @@ Chaque roue peut **avancer** et **pivoter** toute seule, avec 2 moteurs par roue
 |---|---|---|
 | bricoler, visser, câbler | les **assembleurs** | le [guide assembleur](assembleur.md) |
 | programmer, les ordinateurs | les **codeurs** | le [guide codeur](codeur.md) |
-| les caméras, l'image | la **vision** | le [guide codeur](codeur.md#vision), section vision |
+| les caméras, l'image | la **vision** | le [guide codeur](codeur.md#vision), section vision, et le [testeur de caméra](../vision/testeur-camera.md) |
 | organiser, documenter | tout le monde ! | proposer une correction à ces pages |
 
 ## Les règles de l'atelier

@@ -8,7 +8,7 @@ nav_order: 5
 
 La webcam de [DeDe](../robots/dede/index.md) est une **Logitech C270** (USB `046d:0825`). Le 2026-12-05, on a branché le même modèle sur le Mac pour mesurer ce qu'elle voit vraiment, et pour essayer de détecter des balles de tennis.
 
-**L'outil** : [vision/camera-fov/](camera-fov/index.html). C'est une page web, sans rien à installer. Elle marche dans **Chrome ou Safari**, sur n'importe quel ordinateur avec une webcam. Le navigateur demande la permission d'utiliser la caméra.
+**L'outil** : le [testeur de caméra](camera-fov/index.html) ([mode d'emploi](testeur-camera.md)). C'est une page web, sans rien à installer. Elle marche dans **Chrome ou Safari**, sur n'importe quel ordinateur avec une webcam. Le navigateur demande la permission d'utiliser la caméra.
 
 ## Ce qu'elle voit : le champ de vision
 

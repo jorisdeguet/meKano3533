@@ -14,6 +14,8 @@ nav_order: 2
 - des AprilTags de la famille **36h11** imprimés (celle de FTC et de FRC) ;
 - un ruban à mesurer.
 
+**Avant de commencer**, passer la webcam au [testeur de caméra](../vision/camera-fov/index.html), sur un ordinateur (5 minutes). Si elle lit un tag là, la caméra et son câble sont bons : une panne plus tard viendra du robot ou du code. Voir [Tester une caméra, trouver une panne](../vision/testeur-camera.md).
+
 **Durée** : 30 minutes. Essayé sur [DeDe](../robots/dede/index.md) le 2026-12-03, SDK FTC 12.0.
 
 ## Comment ça marche
