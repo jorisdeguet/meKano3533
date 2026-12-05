@@ -110,7 +110,7 @@ Une vraie manette USB ou les manettes du Quest marchent aussi. Pour le casque, v
 
 ### Testé le 2026-11-28
 
-Le 2026-12-05, la ruche a pris la forme du manuel (section 3) et sa bouche regarde maintenant le public. L'autonome glisse de 2,15 m vers la droite, avance de 1,28 m, tourne de 90° à gauche avec l'IMU, puis tire à 1,15 m de la bouche. Le point d'arrivée marque au banc d'essai, même à 10 cm et 5° près. **Pas encore relancé de bout en bout** : le navigateur de test tournait trop lentement.
+Le 2026-12-05, la ruche a pris la forme du manuel (section 3) et sa bouche regarde maintenant le public. L'autonome glisse de 1,81 m vers la droite, avance de 1,28 m (entre la ruche et la FLOWER du mur du public, qui bloquait le premier trajet), tourne de 90° à gauche avec l'IMU, recule de 0,35 m et tire à environ 1,15 m de la bouche. Relancé de bout en bout dans Chrome le 2026-12-05 : arrivée à (−0,33 ; 1,58), cap 89°, et **la ruche rouge bascule** en 8 secondes.
 
 - **Autonome** : le robot s'arrête à 1 cm du point de tir et tire les 4 POLLEN. La ruche rouge bascule (+20 points), et le 4e POLLEN tombe dans la nouvelle cellule du haut.
 - **Téléop** : W avance, D glisse à droite, E tourne à droite (l'IMU donne un lacet négatif), X lance le lanceur, qui se stabilise à la vitesse de `ConfigRobot.TIR_VITESSE_MS` (6,05 m/s depuis le 2026-12-05).

@@ -13,8 +13,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 /**
  * Autonome : part de la position de départ du simulateur (côté rouge, contre le mur), glisse sur
- * sa droite jusqu'au mur du public, avance jusqu'en face de la ruche rouge, tourne de 90° à gauche
- * (la bouche de la ruche regarde le public) et tire les 4 POLLEN préchargés, à environ 1,15 m.
+ * sa droite, avance jusqu'en face de la ruche rouge, tourne de 90° à gauche (la bouche de la ruche
+ * regarde le public), recule vers le public et tire les 4 POLLEN préchargés, à environ 1,15 m.
  */
 @Autonomous(name = "Auto : tir dans la ruche", group = "Labo")
 public class AutoTirRuche extends LinearOpMode {
@@ -53,11 +53,13 @@ public class AutoTirRuche extends LinearOpMode {
     lanceur.setVelocity(cible);
     capot.setPosition(ConfigRobot.positionCapot(ConfigRobot.TIR_CAPOT_DEG));
 
-    // 2. Aller au point de tir : 2,15 m vers la droite (le long du mur rouge), puis 1,28 m devant,
-    //    puis tourner à gauche pour faire face à la ruche.
-    deplacer(0, 2.15, 0.5);
+    // 2. Aller au point de tir : 1,81 m vers la droite (le long du mur rouge), 1,28 m devant (on passe
+    //    entre la ruche et la FLOWER du mur du public), un quart de tour à gauche pour faire face à la
+    //    ruche, puis 0,35 m en arrière pour être à 1,15 m de sa bouche.
+    deplacer(0, 1.81, 0.5);
     deplacer(1.28, 0, 0.5);
     tournerVers(90);
+    deplacer(-0.35, 0, 0.4);
 
     // 3. Tirer 4 fois, en attendant à chaque fois que le lanceur ait repris sa vitesse.
     for (int tir = 1; tir <= 4 && opModeIsActive(); tir++) {
