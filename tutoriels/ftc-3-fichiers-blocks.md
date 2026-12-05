@@ -136,3 +136,30 @@ adb pull /sdcard/FIRST/blocks
 ```
 
 C'est ce qui a servi à sauvegarder DeDe le 2026-12-03.
+
+## Coder en Blocks à la maison, sans le robot
+
+L'**éditeur Blocks hors ligne** est le même que celui du Control Hub : mêmes blocs, mêmes noms de moteurs, et « Show Java ». Il s'ouvre dans Chrome, sans Internet. Il ne fait pas rouler le robot : on écrit à la maison, puis on envoie le `.blk` au robot (bouton **Upload OpMode** de la console).
+
+**Avec le robot (la façon normale)** : console du Control Hub → **Blocks** → **Download Offline Blocks Editor**. On obtient un zip à décompresser ; on ouvre `index.html`. Le zip contient la configuration active et tous les programmes Blocks du robot à ce moment-là.
+
+**Sans le robot** (fait le 2026-12-05 pour DeDe) : l'émulateur Android du Mac joue le rôle du Control Hub.
+
+1. Il faut Android Studio avec un appareil virtuel (ici un Pixel 8, Android 16, processeur arm64).
+2. Installer l'appli Robot Controller sortie du Control Hub (même version du SDK que le robot, ici 12.0) : `adb install -r -g base.apk`.
+3. Copier les configurations (`*.xml`) dans `/sdcard/FIRST/` et les programmes (`*.blk`, `*.js`) dans `/sdcard/FIRST/blocks/` avec `adb push`.
+4. Dans l'appli : ⋮ → **Configure Robot** → **Activate** sur la configuration du robot.
+5. `adb forward tcp:18080 tcp:8080`, puis télécharger <http://localhost:18080/offline_blocks_editor> : c'est le zip du bouton officiel.
+
+Le zip de DeDe (configuration « 24698 2026-2027 », 19 programmes) est rangé sur le Mac de Joris, dans `~/Documents/FTC-24698-sauvegarde/editeur-blocks-hors-ligne-2026-12-05/`. Il n'est pas dans ce dépôt : ce sont des fichiers du SDK de FIRST et le code des jeunes.
+
+<details markdown="block">
+<summary>😕 Ça marche pas ?</summary>
+
+| Ce que je vois | Pourquoi | Quoi faire |
+|---|---|---|
+| Mes changements ont disparu | L'éditeur garde les programmes dans le navigateur, séparément pour chaque façon de l'ouvrir (fichier ou adresse) | Toujours l'ouvrir de la même façon ; **Download OpMode** pour garder un `.blk` |
+| Un moteur manque dans les menus | L'éditeur connaît la configuration du jour où il a été téléchargé | Retélécharger l'éditeur après un changement de configuration |
+| Le robot refuse le programme | Version du SDK différente entre l'éditeur et le robot | Prendre l'appli Robot Controller de la même version que le robot |
+
+</details>
