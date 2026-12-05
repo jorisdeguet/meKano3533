@@ -39,7 +39,7 @@
 <div id="help">
   <div class="t">BIOBUZZ SIM · KEYBOARD / GAMEPAD</div>
   <kbd>W A S D</kbd> drive (mecanum strafe) · <kbd>Q</kbd>/<kbd>E</kbd> turn<br>
-  <kbd>Shift</kbd> intake (hold) · <kbd>Space</kbd> shoot · <kbd>F</kbd> aim assist (hold) · fixed shooter: hood 64°, 5.15 m/s<br>
+  <kbd>Shift</kbd> intake (hold) · <kbd>Space</kbd> shoot · <kbd>F</kbd> aim assist (hold) · fixed shooter: hood 54°, 6.05 m/s<br>
   <kbd>P</kbd> place in FLOWER · <kbd>N</kbd> human player (in LOADING ZONE)<br>
   <kbd>Enter</kbd> start match / back to free play · <kbd>C</kbd> camera · <kbd>V</kbd> field/robot-centric · <kbd>L</kbd> aim arc · <kbd>H</kbd> hide<br>
   <kbd>1</kbd>/<kbd>2</kbd> test: drop a POLLEN into the red/blue HIVE · <kbd>M</kbd> humains (1,70 m) · <kbd>O</kbd> caméra du robot<br>
@@ -74,8 +74,8 @@ const CFG = {
   // Flywheel cannon
   // Fixed shot (2026-12-05: the team's shooter will be simple, no hood or speed adjustment).
   // 64° and 5.15 m/s score from about 1.2 to 1.45 m from the HIVE mouth (sim.tirTest bench).
-  exitSpeedMin: 3, exitSpeedMax: 11, exitSpeed: 5.15, // m/s ball exit speed
-  hoodMin: 20, hoodMax: 78, hood: 64,                 // degrees above horizontal
+  exitSpeedMin: 3, exitSpeedMax: 11, exitSpeed: 6.05, // m/s ball exit speed
+  hoodMin: 20, hoodMax: 78, hood: 54,                 // degrees above horizontal
   spinUp: 6,              // m/s of exit speed gained per second
   shotDrop: 0.15,         // fraction of flywheel speed lost per shot
   fireInterval: 0.25,     // s between shots
@@ -90,9 +90,19 @@ const PIVOT_Y = I(43.95);           // [CM] HIVE pivot axis height
 const FRAME_HALF_X = I(38.95 / 2);  // [CM] frame base depth
 const FRAME_HALF_Z = I(49.46 / 2);  // [CM] frame width
 const HIVE_Z = I(25.5 / 2);         // [CM] HIVE centre to centre 25.5 in (Figure 9-10)
-const CELL_OFF = I(9.4);            // [CM] cells 18.8 in apart
-const HIVE_LEAN = THREE.MathUtils.degToRad(30); // arm rests leaning this far from vertical [GUESS]
+// [CM] Figure 9-9: arm 42.91 in tip to tip, cells 12.04 in deep with an 18.84 in GAP between them,
+// so each cell runs from 9.42 to 21.46 in from the pivot, open at the outer end (the mouth).
+// Figure 9-10: at rest the arm is 30° from HORIZONTAL; mouth from 53.5 to 65.6 in above the tiles,
+// which puts the cell's flat base 1.4 in below the pivot line (pentagon 14 in tall toward the peak).
+// Corrigé le 2026-12-05 : avant, le bras penchait de 30° par rapport à la verticale et les cellules
+// étaient 6 po trop près du pivot (l'écart de 18,8 po pris pour un entraxe).
+const CELL_IN = I(9.42), CELL_OUT = I(21.46);
+const CELL_OFF = (CELL_IN + CELL_OUT) / 2;   // cell centre along the arm
+const CELL_X = I(5.6);              // pentagon centre across the arm (base at -1.4 in, peak at +12.6 in)
+const HIVE_LEAN = THREE.MathUtils.degToRad(60); // arm rests 60° from vertical = 30° from horizontal [CM]
 const CELL_HX = I(7.5);             // cell half-size across the arm (collision)
+// Centre of the up cell's mouth, in the HIVE group's frame (peaks of both cells point to the arm's +x).
+const mouthLocal = (h, out = new THREE.Vector3()) => out.set(CELL_X, (h.upIndex === 0 ? 1 : -1) * CELL_OUT, 0);
 // The cell mouth is a pentagon ("house" shape): 20 in wide along the crossbar,
 // 14 in from the square-cornered base to the peak [CM size, GUESS wall/roof split].
 // Cell-local coords (x, z) in inches; the peak points along local +x.
@@ -287,9 +297,8 @@ function stickerTexture(cl) {
 }
 // The sticker under a CELL. Its texture's "up" is chosen later (orientTagStickers) so that its
 // bottom edge points toward the field centre in the starting pose, as on the real field.
-// [GUESS] Le manuel met l'autocollant sur le fond de la cellule (§9.9). Dans ce simulateur, les deux
-// cellules sont empilées sur le bras et leurs fonds se font face contre le pivot : invisibles. En attendant
-// une ruche fidèle (figures 9-9 et 9-10), l'autocollant va sur la paroi tournée vers l'extérieur.
+// [CM] §9.6 : l'autocollant est sur la face du dessous de chaque cellule, la base plate du pentagone
+// (paroi 4 de PENT), celle qui longe le bras. Le bas de l'autocollant va vers le pivot.
 function addTagSticker(cell, P) {
   const holder = new THREE.Group();
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(I(STICKER_W), I(STICKER_H)), new THREE.MeshBasicMaterial({ color: 0xffffff }));
@@ -309,22 +318,9 @@ function orientTagStickers() {
   scene.updateMatrixWorld(true);
   const tags = [], q = new THREE.Quaternion();
   for (const h of hives) {
-    // Face chosen on the cell that starts up: the wall facing most toward its side of the field and down
-    // (the "lower flat surface"). The other cell gets the SAME face, so after a tip it looks the same.
-    const up = h.cells[h.upIndex].obj, stUp = up.userData.sticker, side = up.getWorldPosition(_tA).z > 0 ? 1 : -1;
-    let best = 0, bestScore = -Infinity;
-    for (let i = 0; i < 5; i++) {
-      stickerOnWall(stUp, i); scene.updateMatrixWorld(true);
-      _tB.set(0, 0, 1).applyQuaternion(stUp.mesh.getWorldQuaternion(q));
-      const score = _tB.z * side - 0.3 * _tB.y;
-      if (score > bestScore) { bestScore = score; best = i; }
-    }
-    stickerOnWall(stUp, best); scene.updateMatrixWorld(true);
-    _tB.set(0, -1, 0).applyQuaternion(stUp.mesh.getWorldQuaternion(q));
-    const flip = _tB.y > 0 ? Math.PI : 0;                          // upright on the up cell
     h.cells.forEach(c => {
       const st = c.obj.userData.sticker;
-      stickerOnWall(st, best); st.mesh.rotation.z = flip;
+      stickerOnWall(st, 4);                                       // flat base of the pentagon
       scene.updateMatrixWorld(true);
       const centre = c.obj.getWorldPosition(_tA);
       const key = (h.color === 'R' ? 'R_' : 'B_') + (centre.z > 0 ? 'AUD' : 'OPP');   // audience is +z
@@ -420,8 +416,10 @@ function buildHive(color, z) {
     sign.position.x = s * I(5.06); sign.rotation.y = s * Math.PI / 2; group.add(sign);
   }
   const fm = color === 'R' ? MAT.frameR : MAT.frameB;
-  const c0 = buildCell(fm); c0.position.y = CELL_OFF; group.add(c0);
-  const c1 = buildCell(fm, true); c1.position.y = -CELL_OFF; c1.rotation.z = Math.PI; group.add(c1);
+  const c0 = buildCell(fm); c0.position.set(CELL_X, CELL_OFF, 0); group.add(c0);
+  const c1 = buildCell(fm, true); c1.position.set(CELL_X, -CELL_OFF, 0); c1.rotation.z = Math.PI; group.add(c1);
+  // the arm: pivot to the inner end of each cell, under the cells' flat base
+  addBox(group, I(1.5), 2 * CELL_IN + I(1), I(2), MAT.metal, CELL_X - I(7.6), 0, 0);
   return { color, group, angle: 0, upIndex: 0, flipping: false, t: 0, start: 0, end: 0, released: false, cells: [{ balls: [], obj: c0 }, { balls: [], obj: c1 }] };
 }
 
@@ -868,7 +866,7 @@ const SLOT_XZ = [];
 for (const x of [-4.6, -0.9, 2.8]) for (const z of [-7.6, -3.8, 0, 3.8, 7.6]) if (inPent(x, z, 1.9)) SLOT_XZ.push([x, z]);
 function cellSlotLocal(k, i, out) {
   const layer = Math.floor(i / SLOT_XZ.length), [x, z] = SLOT_XZ[i % SLOT_XZ.length];
-  const sx = I(x), sz = I(z), sy = I(3.5) + I(1.8) + layer * I(3.5);
+  const sx = CELL_X + I(x), sz = I(z), sy = CELL_IN + I(1.8) + layer * I(3.5);
   return k === 0 ? out.set(sx, sy, sz) : out.set(sx, -sy, sz);   // peaks of both cells point to the arm's +x
 }
 function releaseCell(h, k) {
@@ -906,11 +904,11 @@ function updateHives(dt) {
 function collideHive(b, h) {
   // Quick reject in hiveRoot's frame (local x = -world z, local z = world x).
   const dz = b.pos.x - h.group.position.z, dy = b.pos.y - PIVOT_Y;
-  if (Math.abs(dz) > I(10.5) + b.r || b.pos.z * b.pos.z + dy * dy > (I(17.8) + b.r) ** 2) return false;
+  if (Math.abs(dz) > I(10.5) + b.r || b.pos.z * b.pos.z + dy * dy > (I(25.5) + b.r) ** 2) return false;
   const s = h.upIndex === 0 ? 1 : -1;                 // map so the up cell is always +y
   _l.copy(b.pos); h.group.worldToLocal(_l);
-  let lx = _l.x * s, ly = _l.y * s, lz = _l.z;
-  if (!h.flipping && inPent(_l.x / IN, lz / IN, b.r / IN * 0.5) && ly < I(15.4) + b.r * 0.3 && ly > I(3.4)) {
+  let lx = _l.x - CELL_X, ly = _l.y * s, lz = _l.z;   // lx: across the arm, from the pentagon centre
+  if (!h.flipping && inPent(lx / IN, lz / IN, b.r / IN * 0.5) && ly < CELL_OUT + b.r * 0.3 && ly > CELL_IN) {
     b.state = 'cell'; b.sleep = false;
     h.cells[h.upIndex].balls.push(b);
     sfx.cell();
@@ -918,15 +916,18 @@ function collideHive(b, h) {
   }
   // Correction (labo VR, 2026-11-28) : au-dessus de la bouche ouverte, la balle tombe dedans au lieu
   // de rebondir sur le « couvercle » de la boîte de collision. Sans ça, aucun tir par le haut n'entrait.
-  if (!h.flipping && ly > I(3.4) && inPent(_l.x / IN, lz / IN, b.r / IN * 0.5)) return false;
-  const hx = CELL_HX + b.r, hy = I(15.4) + b.r, hz = I(10.5) + b.r;
-  if (Math.abs(lx) < hx && Math.abs(ly) < hy && Math.abs(lz) < hz) {
-    const px = hx - Math.abs(lx), py = hy - Math.abs(ly), pz = hz - Math.abs(lz);
+  if (!h.flipping && ly > CELL_IN && inPent(lx / IN, lz / IN, b.r / IN * 0.5)) return false;
+  // one box per cell (the gap between the cells stays open)
+  const sy = Math.sign(ly) || 1; let cy = Math.abs(ly) - CELL_OFF;
+  const hx = CELL_HX + b.r, hy = I(6) + b.r, hz = I(10.5) + b.r;
+  if (Math.abs(lx) < hx && Math.abs(cy) < hy && Math.abs(lz) < hz) {
+    const px = hx - Math.abs(lx), py = hy - Math.abs(cy), pz = hz - Math.abs(lz);
     if (px < py && px < pz) { const sg = Math.sign(lx) || 1; lx = sg * hx; _n.set(sg, 0, 0); }
-    else if (py < pz) { const sg = Math.sign(ly) || 1; ly = sg * hy; _n.set(0, sg, 0); }
+    else if (py < pz) { const sg = Math.sign(cy) || 1; cy = sg * hy; _n.set(0, sg * sy, 0); }
     else { const sg = Math.sign(lz) || 1; lz = sg * hz; _n.set(0, 0, sg); }
-    _l.set(lx * s, ly * s, lz); h.group.localToWorld(_l); b.pos.copy(_l);
-    _n.x *= s; _n.y *= s; h.group.getWorldQuaternion(_q); _n.applyQuaternion(_q);
+    ly = sy * (cy + CELL_OFF);
+    _l.set(lx + CELL_X, ly * s, lz); h.group.localToWorld(_l); b.pos.copy(_l);
+    _n.y *= s; h.group.getWorldQuaternion(_q); _n.applyQuaternion(_q);
     const vn = b.vel.dot(_n);
     if (vn < 0) b.vel.addScaledVector(_n, -1.5 * vn);
     if (h.flipping) b.vel.addScaledVector(_n, 0.8);
@@ -1228,7 +1229,7 @@ const dz = v => (Math.abs(v) < 0.12 ? 0 : v);
 // Turns the robot toward the open mouth of our HIVE (red); the board says if the distance is in range.
 // The range is found once with the shot bench (sim.tirTest), for the fixed hood and flywheel speed.
 let shotRange = null;
-function mouthOf(h) { return h.group.localToWorld(new THREE.Vector3(0, (h.upIndex === 0 ? 1 : -1) * I(15.4), 0)); }
+function mouthOf(h) { return h.group.localToWorld(mouthLocal(h)); }
 function aimInfo() {
   const h = hives.find(v => v.color === 'R'), m = mouthOf(h);
   const dx = m.x - R.x, dz = m.z - R.z, d = Math.hypot(dx, dz);
@@ -1238,7 +1239,8 @@ function aimInfo() {
 function aimAssist() { const { err } = aimInfo(); return Math.max(-1, Math.min(1, err * 4)); }
 function findShotRange() {
   const h = hives.find(v => v.color === 'R'), m = mouthOf(h), hits = [];
-  for (let d = 0.5; d <= 2.2; d += 0.025) if (tirTest({ x: m.x - d, z: m.z, th: 0, capot: CFG.hood, vitesse: CFG.exitSpeed }) === 'R') hits.push(d);
+  // the mouth faces the audience (+z) at 30° above horizontal: test in front of it, robot facing -z
+  for (let d = 0.5; d <= 3; d += 0.025) if (tirTest({ x: m.x, z: m.z + d, th: -Math.PI / 2, capot: CFG.hood, vitesse: CFG.exitSpeed }) === 'R') hits.push(d);
   shotRange = hits.length ? [hits[0], hits[hits.length - 1]] : null;
 }
 
@@ -1305,9 +1307,9 @@ function handleActions(inp) {
 // Test helper: drop a POLLEN straight into a HIVE's upward cell to watch it fill and tip
 function dropIntoHive(h) {
   if (h.flipping) return;
-  const mouth = new THREE.Vector3(0, (h.upIndex === 0 ? 1 : -1) * I(15.4), 0);
-  h.group.localToWorld(mouth);
-  const b = makeBall('P', mouth.x + (Math.random() - 0.5) * I(4), mouth.y + 0.35, mouth.z + (Math.random() - 0.5) * I(6));
+  const p = new THREE.Vector3(CELL_X, (h.upIndex === 0 ? 1 : -1) * CELL_OFF, (Math.random() - 0.5) * I(6));
+  h.group.localToWorld(p);                                    // straight into the cell (its mouth faces sideways)
+  const b = makeBall('P', p.x, p.y, p.z);
   b.touchedFloor = false;
   const pct = Math.round(100 * (hiveWeight(h) + CFG.pollenWeight) / CFG.tipThreshold);
   toast(`Test: dropped a POLLEN into the ${h.color === 'R' ? 'red' : 'blue'} HIVE (~${Math.min(pct, 100)}%)`);
@@ -1499,7 +1501,7 @@ renderer.setAnimationLoop(() => {
 // ---------- Banc d'essai des tirs (console : sim.tirTest, sim.balayage, sim.salve) ----------
 // Bouche de la cellule « en haut » d'une ruche, en coordonnées du terrain.
 function boucheRuche(h) {
-  const v = new THREE.Vector3(0, (h.upIndex === 0 ? 1 : -1) * I(15.4), 0);
+  const v = mouthLocal(h);
   return h.group.localToWorld(v);
 }
 // Un tir isolé, calculé sans attendre l'affichage. Renvoie 'R' ou 'B' (ruche atteinte) ou null.

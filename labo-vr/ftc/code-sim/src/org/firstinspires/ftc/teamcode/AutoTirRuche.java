@@ -1,20 +1,25 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 /**
  * Autonome : part de la position de départ du simulateur (côté rouge, contre le mur), glisse sur
- * sa droite jusqu'en face de la ruche rouge (à environ 1,3 m), et tire les 4 POLLEN préchargés.
+ * sa droite jusqu'au mur du public, avance jusqu'en face de la ruche rouge, tourne de 90° à gauche
+ * (la bouche de la ruche regarde le public) et tire les 4 POLLEN préchargés, à environ 1,15 m.
  */
 @Autonomous(name = "Auto : tir dans la ruche", group = "Labo")
 public class AutoTirRuche extends LinearOpMode {
   private DcMotor[] roues; // avant gauche, avant droit, arrière gauche, arrière droit
+  private IMU imu;
 
   @Override
   public void runOpMode() {
@@ -34,6 +39,10 @@ public class AutoTirRuche extends LinearOpMode {
     Servo capot = hardwareMap.get(Servo.class, "capot");
     Servo pousseur = hardwareMap.get(Servo.class, "pousseur");
     pousseur.setPosition(ConfigRobot.POUSSEUR_REPOS);
+    imu = hardwareMap.get(IMU.class, "imu");
+    imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(
+        RevHubOrientationOnRobot.LogoFacingDirection.UP, RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)));
+    imu.resetYaw();
 
     telemetry.addLine("Autonome prêt : 4 POLLEN chargés.");
     telemetry.update();
@@ -44,8 +53,11 @@ public class AutoTirRuche extends LinearOpMode {
     lanceur.setVelocity(cible);
     capot.setPosition(ConfigRobot.positionCapot(ConfigRobot.TIR_CAPOT_DEG));
 
-    // 2. Aller au point de tir : 0,85 m vers la droite, sans avancer.
-    deplacer(0, 0.85, 0.5);
+    // 2. Aller au point de tir : 2,15 m vers la droite (le long du mur rouge), puis 1,28 m devant,
+    //    puis tourner à gauche pour faire face à la ruche.
+    deplacer(0, 2.15, 0.5);
+    deplacer(1.28, 0, 0.5);
+    tournerVers(90);
 
     // 3. Tirer 4 fois, en attendant à chaque fois que le lanceur ait repris sa vitesse.
     for (int tir = 1; tir <= 4 && opModeIsActive(); tir++) {
@@ -66,6 +78,23 @@ public class AutoTirRuche extends LinearOpMode {
     telemetry.addLine("Fini.");
     telemetry.update();
     while (opModeIsActive()) idle();
+  }
+
+  /** Tourne sur place jusqu'au cap demandé (degrés, positif = à gauche), avec l'IMU. */
+  private void tournerVers(double capDeg) {
+    for (DcMotor m : roues) m.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+    ElapsedTime chrono = new ElapsedTime();
+    while (opModeIsActive() && chrono.seconds() < 3) {
+      double erreur = capDeg - imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+      if (Math.abs(erreur) < 1) break;
+      double p = Math.max(-0.4, Math.min(0.4, erreur * 0.02));
+      // à gauche : roues de gauche en arrière, roues de droite en avant
+      roues[0].setPower(-p); roues[2].setPower(-p);
+      roues[1].setPower(p);  roues[3].setPower(p);
+      telemetry.addData("Cap", "%.1f° (cible %.0f°)", capDeg - erreur, capDeg);
+      telemetry.update();
+    }
+    for (DcMotor m : roues) m.setPower(0);
   }
 
   /** Déplacement en mètres (devant, droite) avec les encodeurs (RUN_TO_POSITION). */

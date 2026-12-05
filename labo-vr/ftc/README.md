@@ -27,7 +27,7 @@ Puis ouvrir <http://localhost:8123/labo-vr/ftc/>. L'aide de la page (en anglais,
 
 ### Le lanceur de la page (simplifié le 2026-12-05)
 
-Le lanceur du vrai robot sera simple : **capot fixe à 64° et volant à 5,15 m/s**. La page fait pareil : plus de touches pour le capot ni pour la vitesse. On marque en se plaçant à la bonne distance de la ruche rouge, face à elle (entre 1,18 et 1,43 m de la bouche, côté public).
+Le lanceur du vrai robot sera simple : **capot fixe à 54° et volant à 6,05 m/s**. La page fait pareil : plus de touches pour le capot ni pour la vitesse. On marque en se plaçant à la bonne distance de la ruche rouge, face à elle : **côté public, entre 1,05 et 2,6 m de la bouche** (la bouche regarde le public, section 3).
 
 | Action | Clavier | Manette (Xbox / PS5) |
 |---|---|---|
@@ -110,44 +110,48 @@ Une vraie manette USB ou les manettes du Quest marchent aussi. Pour le casque, v
 
 ### Testé le 2026-11-28
 
-Le 2026-12-05, la ruche a été tournée pour suivre le manuel (section 4). L'autonome glisse maintenant de 0,85 m vers la droite, sans avancer. Une salve de 4 POLLEN depuis ce point fait encore basculer la ruche rouge (+20 points). Le code Java n'a pas été relancé de bout en bout ce jour-là.
+Le 2026-12-05, la ruche a pris la forme du manuel (section 3) et sa bouche regarde maintenant le public. L'autonome glisse de 2,15 m vers la droite, avance de 1,28 m, tourne de 90° à gauche avec l'IMU, puis tire à 1,15 m de la bouche. Le point d'arrivée marque au banc d'essai, même à 10 cm et 5° près. **Pas encore relancé de bout en bout** : le navigateur de test tournait trop lentement.
 
 - **Autonome** : le robot s'arrête à 1 cm du point de tir et tire les 4 POLLEN. La ruche rouge bascule (+20 points), et le 4e POLLEN tombe dans la nouvelle cellule du haut.
-- **Téléop** : W avance, D glisse à droite, E tourne à droite (l'IMU donne un lacet négatif), X lance le lanceur, qui se stabilise à 5,15 m/s.
+- **Téléop** : W avance, D glisse à droite, E tourne à droite (l'IMU donne un lacet négatif), X lance le lanceur, qui se stabilise à la vitesse de `ConfigRobot.TIR_VITESSE_MS` (6,05 m/s depuis le 2026-12-05).
 - Le code de l'équipe compile aussi en Java 8 (`javac --release 8`).
 
 ## 3. Est-ce qu'on arrive à rentrer du POLLEN dans une ruche ?
 
-Oui, mais **la vitesse de sortie doit être précise**. Les essais ont été faits avec le banc d'essai de la page, 2026-11-28.
+Oui. Essais du 2026-12-05 avec le banc d'essai de la page, après la correction de la forme de la ruche.
 
-**Correction du simulateur d'abord.** Au départ, aucun tir n'entrait. La boîte de collision de la ruche avait un « couvercle » juste au-dessus de la bouche, et la balle rebondissait dessus. Au-dessus de la bouche ouverte, la balle tombe maintenant dedans (correction marquée dans `collideHive`).
+**La ruche, d'après le manuel (figures 9-9 et 9-10).** Chaque ruche est un bras qui pivote sur la barre du haut, avec une cellule à chaque bout. Au repos, **le bras penche de 30° par rapport à l'horizontale**. Chaque cellule est un tube à section en pentagone, de 12 po de long, entre 9,4 et 21,5 po du pivot. **La bouche est le bout extérieur du tube** : celle de la cellule du haut regarde vers l'extérieur, 30° au-dessus de l'horizontale. Celle du bas regarde vers le sol : elle se vide.
 
-Tirs vers la ruche rouge, robot face à elle, du côté rouge. Ce tableau date d'avant la ruche tournée selon le manuel (2026-12-05, section 4) : refaire les essais avant de s'y fier. La distance se mesure du lanceur à la bouche de la cellule du haut, qui est à 1,46 m du sol.
+- La ruche rouge a sa cellule du haut **côté public**, la bleue côté opposé. La bouche rouge est à 1,51 m du sol (manuel : de 53,5 à 65,6 po, donc 1,51 m au milieu).
+- On tire donc **depuis le côté public, face à la bouche**, pas depuis le mur rouge.
+- Corrigé le 2026-12-05 : avant, le bras penchait de 30° par rapport à la **verticale**, et les cellules étaient 15 cm trop près du pivot. Les bouches regardaient presque vers le haut.
 
-| Distance | Combinaisons qui marquent (sur 3 025 essayées) | Exemple de plage qui marche |
+**Correction plus ancienne.** Le 2026-11-28, aucun tir n'entrait : la boîte de collision avait un « couvercle » devant la bouche. Devant la bouche ouverte, la balle entre maintenant (`collideHive`).
+
+Robot face à la bouche rouge, côté public. Pour chaque capot, la vitesse qui marque sur la plus grande plage de distances :
+
+| Capot | Vitesse | Distances qui marquent |
 |---|---|---|
-| 0,4 m | 0 | — (trop près) |
-| 0,6 m | 39 | capot 76° : 4,50 à 5,15 m/s |
-| 0,8 m | 76 | capot 72° : 4,60 à 5,10 m/s |
-| 1,0 m | 110 | capot 66° : 4,75 à 5,20 m/s |
-| 1,2 m | 132 | capot 64° : 4,90 à 5,35 m/s |
-| 1,4 m | 145 | capot 62° : 5,00 à 5,45 m/s |
+| 48° | 6,55 m/s | 1,25 à 2,8 m |
+| 50° | 6,35 m/s | 1,2 à 2,8 m |
+| 52° | 6,2 m/s | 1,1 à 2,75 m |
+| **54°** | **6,05 m/s** | **1,05 à 2,6 m** |
 
 À retenir :
-- **La vitesse est le réglage critique.** La plage utile ne fait qu'environ ±0,2 m/s, soit ±4 %. Le lanceur perd 15 % de vitesse à chaque tir, donc il faut attendre qu'il remonte avant de tirer de nouveau. C'est ce que font les deux OpModes.
-- **La visée est tolérante.** À 1,2 m, le tir entre encore avec 20 cm d'écart sur le côté ou 10° d'erreur de cap.
-- **3 POLLEN suffisent pour faire basculer** la ruche rouge au départ : la cellule du haut contient déjà 3 NECTAR, et le seuil est un `[GUESS]` du simulateur. Après la bascule, la cellule ouverte penche de l'autre côté, mais on peut encore marquer du même côté (82 combinaisons au lieu de 132).
+- **On a choisi 54° et 6,05 m/s** pour le lanceur fixe : ça marque d'assez près pour un robot contre le mur du public (environ 1,15 m de la bouche).
+- **La distance est tolérante** : plus de 1,5 m de plage. Une erreur de 10 cm sur le côté ou de 5° de cap marque encore.
+- **3 POLLEN suffisent pour faire basculer** la ruche rouge au départ : la cellule du haut contient déjà 3 NECTAR, et le seuil est un `[GUESS]` du simulateur.
 
 Pour refaire les essais, dans la console du navigateur (F12) :
 
 ```js
-sim.balayage({ x: -1.6, z: 0.24, capots: [40, 78, 2], vitesses: [3, 9, 0.05] })   // liste [capot, vitesse] qui marquent
-sim.tirTest({ x: -1.6, z: 0.24, capot: 64, vitesse: 5.15 })                       // 'R', 'B' ou null
-sim.salve({ x: -1.6, z: 0.24, capot: 64, vitesse: 5.15, n: 4 })                   // 4 vrais tirs, visibles
-sim.boucheRuche(sim.hives[0])                                                     // position de la bouche rouge
+sim.boucheRuche(sim.hives[0])                                                       // bouche rouge : x −0,32, y 1,51, z 0,40
+sim.tirTest({ x: -0.32, z: 1.55, th: -Math.PI / 2, capot: 54, vitesse: 6.05 })      // 'R', 'B' ou null
+sim.salve({ x: -0.32, z: 1.55, th: -Math.PI / 2, capot: 54, vitesse: 6.05, n: 4 })  // 4 vrais tirs, visibles
+sim.shotRange                                                                       // distances qui marquent avec le lanceur fixe
 ```
 
-`x` et `z` sont en mètres, avec le centre du terrain à 0 et le côté rouge vers les `x` négatifs. Depuis le 2026-12-05, la ruche rouge est à `x = −0,32`, `z = 0`, et sa bouche du haut à `z ≈ 0,20`. Le point de tir de l'autonome est `x = −1,60`, `z = 0,24` (le robot contre le mur rouge) : ça marque de 5,05 à 5,30 m/s, et de `z = 0,17` à `0,31`.
+`x` et `z` sont en mètres, avec le centre du terrain à 0, le côté rouge vers les `x` négatifs et le public vers les `z` positifs. `th` est le cap du robot : `−π/2` = tourné vers la ruche, dos au public.
 
 ⚠️ Tout dépend des valeurs `[GUESS]` du simulateur (forme exacte des cellules, rebonds, seuil de bascule). Les chiffres servent à comparer des réglages entre eux, pas à régler le vrai lanceur.
 
@@ -170,7 +174,7 @@ Les ruches ont aussi été placées comme dans le manuel : à 25,5 po l'une de l
 
 Pour les voir : <http://localhost:8123/labo-vr/ftc/?vue=3>, ou dans l'encadré « Caméra du robot » (section 5). Dans la console, `sim.tags` donne la position de chaque tag sur le terrain, en mètres.
 
-⚠️ **Limite connue.** Dans le simulateur, les deux cellules d'une ruche sont l'une au-dessus de l'autre sur le même bras. Sur le vrai terrain, elles sont côte à côte sur un bras en V, bouches vers le haut (figures 9-9 et 9-10). Le manuel met l'autocollant sur le fond de la cellule ; dans le sim, ces fonds se font face contre le pivot et seraient invisibles. **En attendant une ruche fidèle, l'autocollant est sur la face plate du bas de la cellule** (`[GUESS]` dans `orientTagStickers`). La paroi est choisie sur la cellule qui part en haut. L'autre cellule a son autocollant au même endroit, donc à l'envers au départ : quand la ruche bascule, elle passe en haut et ses tags se retrouvent en bas, comme ceux de la première. Le terrain est symétrique : la ruche bleue est la rouge tournée d'un demi-tour. Les IDs et l'écart entre les tags restent ceux du manuel.
+L'autocollant est sur la **face du dessous** de chaque cellule (§9.6) : la base plate du pentagone, celle qui longe le bras. Sur la cellule du haut, il regarde vers le bas et vers le public (pour la ruche rouge). Une caméra de robot doit donc viser vers le haut pour le lire. Le bas de l'autocollant va vers le pivot ; l'ordre exact des 4 tags reste à vérifier sur la figure 9-17.
 
 ## 5. Caméra du robot (ajoutée le 2026-12-05)
 
