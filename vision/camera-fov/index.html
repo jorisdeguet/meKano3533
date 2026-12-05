@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Caméra : champ de vision et balle</title>
+<title>Testeur de caméra</title>
 <style>
   body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; background: #f6f7f9; color: #222; }
   h1 { font-size: 1.2rem; margin: 0 0 8px; }
@@ -17,10 +17,17 @@
   .res { font-family: ui-monospace, monospace; font-size: .9rem; white-space: pre-wrap; }
   button { padding: 4px 10px; }
   .onglets button.actif { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+  #bilan span { display: inline-block; margin-right: 10px; font-size: .9rem; }
+  table.tags { border-collapse: collapse; font-size: .9rem; margin-top: 6px; }
+  table.tags td, table.tags th { border: 1px solid #ddd; padding: 3px 8px; text-align: right; }
+  table.tags th { background: #f0f2f5; }
+  .ok { color: #1a7f37; } .ko { color: #c62828; } .att { color: #b26a00; }
 </style>
 </head>
 <body>
-<h1>📷 Caméra : champ de vision (FOV) et détection de balle</h1>
+<h1>📷 Testeur de caméra</h1>
+<p style="margin:0 0 6px;font-size:.9rem">Brancher la caméra du robot sur un ordinateur et faire les 4 étapes dans l'ordre. Si une étape échoue, la caméra ou son câble est en cause, pas le robot. Mode d'emploi : <a href="../testeur-camera.html">vision/testeur-camera</a>.</p>
+<div id="bilan" class="carte"></div>
 
 <div class="ligne">
   <label>Caméra <select id="choixCam"></select></label>
@@ -33,8 +40,10 @@
 </div>
 
 <div class="ligne onglets">
-  <button id="ongletFov" class="actif">1. Champ de vision</button>
-  <button id="ongletBalle">2. Balle</button>
+  <button id="ongletImage" class="actif">1. Image</button>
+  <button id="ongletFov">2. Champ de vision</button>
+  <button id="ongletBalle">3. Balle</button>
+  <button id="ongletTags">4. AprilTags</button>
 </div>
 
 <div id="scene">
@@ -42,7 +51,12 @@
   <canvas id="calque"></canvas>
 </div>
 
-<div class="carte" id="panneauFov">
+<div class="carte" id="panneauImage">
+  <b>Est-ce que l'image arrive bien ?</b> Bouger la main devant la caméra : la page vérifie que l'image change.
+  <div class="res" id="resImage">En attente de la caméra…</div>
+</div>
+
+<div class="carte" id="panneauFov" hidden>
   <b>Mesurer le champ de vision.</b> Caméra face à un mur, bien droite. Coller un ruban à mesurer à l'horizontale au milieu de l'image.
   Cliquer sur <b>deux marques</b> du ruban (loin l'une de l'autre, de part et d'autre du centre), puis entrer les distances.
   Recommencer avec le ruban à la verticale pour le champ vertical.
@@ -73,18 +87,43 @@
   <div class="res" id="resBalle"></div>
 </div>
 
+<div class="carte" id="panneauTags" hidden>
+  <b>Lire des AprilTags</b> (famille 36h11, celle du FTC et du FRC). Montrer un tag imprimé à la caméra, à une distance mesurée au ruban.
+  <div class="ligne">
+    <label>Côté du carré noir (cm) <input id="tailleTag" type="number" value="8.26" step="0.01"></label>
+    <label>Focale <select id="choixF">
+      <option value="c270">C270 mesurée le 2026-12-05 (747 × 733 px)</option>
+      <option value="ftc">Celle du SDK FTC (822 px)</option>
+      <option value="etape2">Celle mesurée à l'étape 2</option>
+    </select></label>
+    <label>Détection <select id="decim"><option value="2">rapide</option><option value="1">fine (tags loin)</option></select></label>
+  </div>
+  <div id="resTags"></div>
+</div>
+
 <script>
 // Calibration du SDK FTC pour la Logitech C270 en 640x480 (fx = fy = 822,317 px).
 const FX_FTC_640 = 822.317;
 const $ = id => document.getElementById(id);
 const video = $('video'), calque = $('calque'), ctx = calque.getContext('2d');
 const petit = document.createElement('canvas'), pctx = petit.getContext('2d', { willReadFrequently: true });
-let mode = 'fov', points = [], fMesure = { x: null, y: null }, flux = null;
+let mode = 'image', points = [], fMesure = { x: null, y: null }, flux = null;
 window.mesures = {};   // lu par les outils de test
+
+// ---------- Bilan des 4 étapes ----------
+const bilan = { image: '', fov: '', balle: '', tags: '' };
+function majBilan() {
+  const nom = { image: '1. Image', fov: '2. Champ de vision', balle: '3. Balle', tags: '4. AprilTags' };
+  const icone = { ok: '✅', ko: '❌', att: '⚠️', '': '⬜' };
+  $('bilan').innerHTML = '<b>Bilan :</b> ' + Object.keys(nom).map(k => `<span>${icone[bilan[k]]} ${nom[k]}</span>`).join('');
+  window.mesures.bilan = { ...bilan };
+}
+majBilan();
 
 async function listerCameras() {
   try { (await navigator.mediaDevices.getUserMedia({ video: true })).getTracks().forEach(t => t.stop()); } catch (e) {}
   const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  if (!cams.length) throw new Error("Aucune caméra trouvée. Vérifier le câble USB, essayer un autre port, puis recharger la page.");
   $('choixCam').innerHTML = cams.map(c => `<option value="${c.deviceId}">${c.label || 'caméra'}</option>`).join('');
   const usb = cams.findIndex(c => /usb|c270|logitech/i.test(c.label));
   if (usb >= 0) $('choixCam').selectedIndex = usb;
@@ -117,6 +156,7 @@ function majFov() {
     const D = +$('distMur').value, S = +$('ecart').value;
     const f = Math.hypot(dx, dy) * D / S;           // modèle sténopé : pixels = f × taille / distance
     if (dx >= dy) fMesure.x = f; else fMesure.y = f;
+    bilan.fov = 'ok'; majBilan();
     txt += `Dernière mesure : ${Math.hypot(dx, dy).toFixed(0)} px pour ${S} cm à ${D} cm → f = ${f.toFixed(0)} px (${dx >= dy ? 'horizontale' : 'verticale'})\n\n`;
   }
   const fx = fMesure.x || fMesure.y, fy = fMesure.y || fMesure.x;
@@ -191,7 +231,9 @@ function dessiner() {
       ctx.fillStyle = '#ff2d55';
       points.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(4, W / 160), 0, 7); ctx.fill(); });
       if (points.length === 2) { ctx.strokeStyle = '#ff2d55'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[1].x, points[1].y); ctx.stroke(); }
-    } else if (video.readyState >= 2) {
+    } else if (mode === 'tags') {
+      dessinerTags();
+    } else if (mode === 'balle' && video.readyState >= 2) {
       const { k, w, taches } = chercherBalle();
       const f = (fMesure.x || fMesure.y) || (window.mesures.visible && window.mesures.visible.fx * W / 640) || FX_FTC_640 * W / 640;
       const balles = [];
@@ -214,9 +256,118 @@ function dessiner() {
           `\n(f = ${f.toFixed(0)} px. Magenta = balle retenue, orange = bonne couleur mais pas ronde : souvent deux balles qui se touchent.)`
         : 'Pas de balle trouvée. Ajuster la teinte (balle de tennis ≈ 60 à 85) et la saturation.';
       window.mesures.balles = balles;
+      if (balles.length && bilan.balle !== 'ok') { bilan.balle = 'ok'; majBilan(); }
     }
   }
   requestAnimationFrame(dessiner);
+}
+
+// ---------- Étape 1 : l'image arrive-t-elle ? ----------
+let images = 0, derniereEmpreinte = null, dernierChangement = 0;
+const mini = document.createElement('canvas'); mini.width = 32; mini.height = 24;
+const mctx = mini.getContext('2d', { willReadFrequently: true });
+function compterImages() { images++; video.requestVideoFrameCallback(compterImages); }
+if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(compterImages);
+function verifierImage() {
+  const ips = images; images = 0;
+  if (!flux || video.readyState < 2) return;
+  mctx.drawImage(video, 0, 0, 32, 24);
+  const px = mctx.getImageData(0, 0, 32, 24).data;
+  let somme = 0, diff = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const g = (px[i] + px[i + 1] + px[i + 2]) / 3; somme += g;
+    if (derniereEmpreinte) diff += Math.abs(g - derniereEmpreinte[i / 4]);
+  }
+  const empreinte = []; for (let i = 0; i < px.length; i += 4) empreinte.push((px[i] + px[i + 1] + px[i + 2]) / 3);
+  const lum = somme / (px.length / 4), bouge = derniereEmpreinte && diff > 0;
+  derniereEmpreinte = empreinte;
+  if (bouge) dernierChangement = performance.now();
+  const fige = performance.now() - dernierChangement > 3000;
+  const track = flux.getVideoTracks()[0], cam = track ? track.label : '?';
+  const lignes = [
+    ['ok', `Caméra : ${cam}`],
+    ['ok', `Image reçue : ${video.videoWidth} × ${video.videoHeight}`],
+    video.requestVideoFrameCallback ? [ips >= 15 ? 'ok' : 'att', `Images par seconde : ${ips}${ips < 15 ? '  (lent : trop sombre ? port USB partagé ?)' : ''}`] : ['', 'Images par seconde : non mesuré dans ce navigateur'],
+    [lum < 40 ? 'att' : lum > 215 ? 'att' : 'ok', `Luminosité moyenne : ${lum.toFixed(0)} / 255${lum < 40 ? '  (trop sombre : cache devant l’objectif ?)' : lum > 215 ? '  (trop clair)' : ''}`],
+    [fige ? 'ko' : 'ok', fige ? 'L’image ne change plus depuis 3 s : figée ? Bouger la main devant la caméra.' : 'L’image change : elle est vivante.'],
+  ];
+  const icone = { ok: '✅', ko: '❌', att: '⚠️', '': '⬜' };
+  $('resImage').textContent = lignes.map(([e, t]) => `${icone[e]} ${t}`).join('\n');
+  const pire = lignes.some(l => l[0] === 'ko') ? 'ko' : lignes.some(l => l[0] === 'att') ? 'att' : 'ok';
+  if (bilan.image !== pire) { bilan.image = pire; majBilan(); }
+  Object.assign(window.mesures, { ips, luminosite: lum, fige, camera: cam });
+}
+
+// ---------- Étape 4 : AprilTags ----------
+const NOMS_BIOBUZZ = [[30, 33, 'ruche rouge, côté opposé'], [34, 37, 'ruche rouge, côté public'],
+  [38, 41, 'ruche bleue, côté public'], [42, 45, 'ruche bleue, côté opposé']];
+const nomTag = id => { const n = NOMS_BIOBUZZ.find(([a, b]) => id >= a && id <= b); return n ? 'BIOBUZZ, ' + n[2] : 'pas un tag BIOBUZZ'; };
+const FX_C270 = 747, FY_C270 = 733;
+const gris = document.createElement('canvas'), gctx = gris.getContext('2d', { willReadFrequently: true });
+let worker = null, workerPret = false, enCours = false, tags = [], msTag = 0;
+function focale() {
+  const W = video.videoWidth || 640, k = W / 640, v = $('choixF').value;
+  if (v === 'ftc') return [FX_FTC_640 * k, FX_FTC_640 * k];
+  if (v === 'etape2' && (fMesure.x || fMesure.y)) return [fMesure.x || fMesure.y, fMesure.y || fMesure.x];
+  if (v === 'etape2' && window.mesures.visible) return [window.mesures.visible.fx, window.mesures.visible.fy];
+  return [FX_C270 * k, FY_C270 * k];
+}
+function configTags() {
+  if (!worker) return;
+  const [fx, fy] = focale();
+  worker.postMessage({ config: { fx, fy, cx: video.videoWidth / 2, cy: video.videoHeight / 2,
+    tailleM: +$('tailleTag').value / 100, decimation: +$('decim').value } });
+}
+function demarrerTags() {
+  if (worker) return;
+  try { worker = new Worker('apriltag-worker.js'); }
+  catch (e) { $('resTags').textContent = '❌ Détecteur impossible à lancer : ouvrir la page par http(s), pas en fichier local.'; return; }
+  worker.onmessage = e => {
+    const d = e.data;
+    if (d.erreur) { $('resTags').textContent = '❌ ' + d.erreur; return; }
+    if (d.pret) { workerPret = true; configTags(); return; }
+    tags = d.detections; msTag = d.ms; enCours = false;
+    afficherTags();
+  };
+}
+['tailleTag', 'choixF', 'decim'].forEach(id => $(id).onchange = $(id).oninput = configTags);
+function dessinerTags() {
+  demarrerTags();
+  const W = video.videoWidth, H = video.videoHeight;
+  if (workerPret && !enCours && video.readyState >= 2) {
+    if (gris.width !== W) { gris.width = W; gris.height = H; configTags(); }
+    gctx.drawImage(video, 0, 0);
+    const px = gctx.getImageData(0, 0, W, H).data, g = new Uint8Array(W * H);
+    for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = (px[i] * 77 + px[i + 1] * 150 + px[i + 2] * 29) >> 8;
+    enCours = true;
+    worker.postMessage({ image: g, w: W, h: H }, [g.buffer]);
+  }
+  for (const t of tags) {
+    const c = t.corners;
+    ctx.strokeStyle = '#00e676'; ctx.lineWidth = 3; ctx.beginPath();
+    ctx.moveTo(c[0].x, c[0].y); for (const p of [c[1], c[2], c[3], c[0]]) ctx.lineTo(p.x, p.y); ctx.stroke();
+    ctx.fillStyle = '#ff2d55'; ctx.beginPath(); ctx.arc(c[0].x, c[0].y, 4, 0, 7); ctx.fill();   /* coin n° 1 */
+    ctx.fillStyle = '#00e676'; ctx.font = `bold ${Math.round(W / 22)}px system-ui`; ctx.textAlign = 'center';
+    ctx.fillText(String(t.id), t.center.x, t.center.y + W / 60); ctx.textAlign = 'start';
+  }
+}
+function afficherTags() {
+  const [fx] = focale(), kFtc = FX_FTC_640 * (video.videoWidth / 640) / fx;
+  const lignes = tags.map(t => {
+    if (!t.pose) return `<tr><td>${t.id}</td><td colspan="6">pas de pose</td></tr>`;
+    const [x, y, z] = t.pose.t, R = t.pose.R;
+    const dist = Math.hypot(x, y, z) * 100, sol = Math.hypot(x, z) * 100;
+    const cap = deg(Math.atan2(x, z)), haut = deg(Math.atan2(-y, z));
+    const biais = deg(Math.acos(Math.min(1, Math.abs(R[2][2]))));
+    return `<tr><td><b>${t.id}</b></td><td style="text-align:left">${nomTag(t.id)}</td><td>${dist.toFixed(0)} cm</td><td>${(sol * kFtc).toFixed(0)} cm</td>` +
+      `<td>${cap >= 0 ? cap.toFixed(1) + '° à droite' : (-cap).toFixed(1) + '° à gauche'}</td><td>${haut.toFixed(1)}°</td><td>${biais.toFixed(0)}°</td></tr>`;
+  });
+  $('resTags').innerHTML = tags.length
+    ? `<table class="tags"><tr><th>ID</th><th>Tag</th><th>Distance</th><th>« range » que DeDe annoncerait</th><th>Direction</th><th>Hauteur</th><th>Vu de biais</th></tr>${lignes.join('')}</table>` +
+      `<div class="res">Analyse : ${msTag.toFixed(0)} ms par image. Distance : de l'objectif au centre du tag. « range » du SDK FTC : distance au sol, avec sa focale de 822 px. Point rouge = coin n° 1.</div>`
+    : `<div class="res">Pas de tag vu (${msTag.toFixed(0)} ms par image). Le tag doit avoir sa bordure blanche, être bien éclairé et assez grand (au moins 20 px de côté). Essayer « fine ».</div>`;
+  window.mesures.tags = tags.map(t => ({ id: t.id, t: t.pose && t.pose.t }));
+  if (tags.length && bilan.tags !== 'ok') { bilan.tags = 'ok'; majBilan(); }
 }
 
 function majVisible() {
@@ -227,15 +378,24 @@ function majVisible() {
     `largeur / hauteur = ${(L / Hc).toFixed(2)} (image : ${(W / H).toFixed(2)})   fx ≈ ${fx.toFixed(0)} px, fy ≈ ${fy.toFixed(0)} px en ${W} × ${H}`;
   Object.assign(window.mesures, { visible: { h, v, d, fx, fy } });
 }
-['largVis', 'hautVis', 'distVis'].forEach(id => $(id).oninput = majVisible);
+['largVis', 'hautVis', 'distVis'].forEach(id => $(id).oninput = () => { majVisible(); bilan.fov = 'ok'; majBilan(); });
 $('btnDemarrer').onclick = () => demarrer().catch(e => $('etat').textContent = '❌ ' + e.message);
 $('btnEffacer').onclick = () => { points = []; fMesure = { x: null, y: null }; majFov(); };
 $('choixRes').onchange = $('choixCam').onchange = () => flux && $('btnDemarrer').onclick();
 ['distMur', 'ecart'].forEach(id => $(id).oninput = majFov);
-$('ongletFov').onclick = () => { mode = 'fov'; $('panneauFov').hidden = false; $('panneauBalle').hidden = true; $('ongletFov').classList.add('actif'); $('ongletBalle').classList.remove('actif'); };
-$('ongletBalle').onclick = () => { mode = 'balle'; $('panneauFov').hidden = true; $('panneauBalle').hidden = false; $('ongletBalle').classList.add('actif'); $('ongletFov').classList.remove('actif'); };
-listerCameras().then(() => $('btnDemarrer').onclick()).then(majVisible);
-if (location.hash === '#balle') $('ongletBalle').click();
+const ETAPES = { image: 'Image', fov: 'Fov', balle: 'Balle', tags: 'Tags' };
+function choisir(m) {
+  mode = m;
+  for (const [k, n] of Object.entries(ETAPES)) {
+    $('panneau' + n).hidden = k !== m; $('onglet' + n).classList.toggle('actif', k === m);
+  }
+}
+for (const [k, n] of Object.entries(ETAPES)) $('onglet' + n).onclick = () => choisir(k);
+listerCameras().then(() => $('btnDemarrer').onclick()).then(majVisible)
+  .catch(e => { bilan.image = 'ko'; $('resImage').textContent = '❌ ' + e.message; majBilan(); });
+const ancre = location.hash.slice(1);
+if (ETAPES[ancre]) choisir(ancre);
+setInterval(verifierImage, 1000);
 requestAnimationFrame(dessiner);
 </script>
 </body>
