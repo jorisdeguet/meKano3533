@@ -39,12 +39,12 @@
 <div id="help">
   <div class="t">BIOBUZZ SIM · KEYBOARD / GAMEPAD</div>
   <kbd>W A S D</kbd> drive (mecanum strafe) · <kbd>Q</kbd>/<kbd>E</kbd> turn<br>
-  <kbd>Shift</kbd> intake (hold) · <kbd>Space</kbd> shoot · <kbd>T</kbd>/<kbd>G</kbd> hood · <kbd>R</kbd>/<kbd>F</kbd> flywheel speed<br>
+  <kbd>Shift</kbd> intake (hold) · <kbd>Space</kbd> shoot · <kbd>F</kbd> aim assist (hold) · fixed shooter: hood 64°, 5.15 m/s<br>
   <kbd>P</kbd> place in FLOWER · <kbd>N</kbd> human player (in LOADING ZONE)<br>
   <kbd>Enter</kbd> start match / back to free play · <kbd>C</kbd> camera · <kbd>V</kbd> field/robot-centric · <kbd>L</kbd> aim arc · <kbd>H</kbd> hide<br>
   <kbd>1</kbd>/<kbd>2</kbd> test: drop a POLLEN into the red/blue HIVE · <kbd>M</kbd> humains (1,70 m) · <kbd>O</kbd> caméra du robot<br>
   <a href="../" style="color:#f2b134">← Terrain FRC 2026</a><br>
-  <span class="dim">Drag to look around. Xbox/PS pads work too (FTC layout). On Quest: Enter VR, the controller map floats at your left.</span>
+  <span class="dim">Drag to look around. Xbox/PS pads: RT shoot, LT aim assist, RB intake, ✕/A place, LB human player. On Quest: Enter VR, the controller map floats at your left.</span>
 </div>
 
 <script type="module">
@@ -72,8 +72,10 @@ const CFG = {
   maxTurn: 3.8,           // rad/s
   capacity: 4,            // balls held [GUESS: robots may START with up to 4]
   // Flywheel cannon
-  exitSpeedMin: 3, exitSpeedMax: 11, exitSpeed: 6.4,  // m/s ball exit speed
-  hoodMin: 20, hoodMax: 78, hood: 62,                 // degrees above horizontal
+  // Fixed shot (2026-12-05: the team's shooter will be simple, no hood or speed adjustment).
+  // 64° and 5.15 m/s score from about 1.2 to 1.45 m from the HIVE mouth (sim.tirTest bench).
+  exitSpeedMin: 3, exitSpeedMax: 11, exitSpeed: 5.15, // m/s ball exit speed
+  hoodMin: 20, hoodMax: 78, hood: 64,                 // degrees above horizontal
   spinUp: 6,              // m/s of exit speed gained per second
   shotDrop: 0.15,         // fraction of flywheel speed lost per shot
   fireInterval: 0.25,     // s between shots
@@ -305,33 +307,36 @@ function stickerOnWall(st, i) {
 const _tA = new THREE.Vector3(), _tB = new THREE.Vector3();
 function orientTagStickers() {
   scene.updateMatrixWorld(true);
-  const tags = [];
-  for (const h of hives) h.cells.forEach((c, k) => {
-    const st = c.obj.userData.sticker;
-    const centre = c.obj.getWorldPosition(_tA);
-    const key = (h.color === 'R' ? 'R_' : 'B_') + (centre.z > 0 ? 'AUD' : 'OPP');   // audience is +z
-    const cl = CLUSTERS[key];
-    st.mesh.material.map = stickerTexture(cl); st.mesh.material.needsUpdate = true;
-    // The wall that faces most toward its side of the field (audience +z or opposite -z), a bit downward.
-    let best = 0, bestScore = -Infinity; const side = centre.z > 0 ? 1 : -1;
+  const tags = [], q = new THREE.Quaternion();
+  for (const h of hives) {
+    // Face chosen on the cell that starts up: the wall facing most toward its side of the field and down
+    // (the "lower flat surface"). The other cell gets the SAME face, so after a tip it looks the same.
+    const up = h.cells[h.upIndex].obj, stUp = up.userData.sticker, side = up.getWorldPosition(_tA).z > 0 ? 1 : -1;
+    let best = 0, bestScore = -Infinity;
     for (let i = 0; i < 5; i++) {
-      stickerOnWall(st, i); scene.updateMatrixWorld(true);
-      _tB.set(0, 0, 1).applyQuaternion(st.mesh.getWorldQuaternion(new THREE.Quaternion()));
+      stickerOnWall(stUp, i); scene.updateMatrixWorld(true);
+      _tB.set(0, 0, 1).applyQuaternion(stUp.mesh.getWorldQuaternion(q));
       const score = _tB.z * side - 0.3 * _tB.y;
       if (score > bestScore) { bestScore = score; best = i; }
     }
-    stickerOnWall(st, best);
-    // Upright: the sticker's "down" edge should point down in the world.
-    scene.updateMatrixWorld(true);
-    _tB.set(0, -1, 0).applyQuaternion(st.mesh.getWorldQuaternion(new THREE.Quaternion()));
-    if (_tB.y > 0) st.mesh.rotation.z = Math.PI;
-    scene.updateMatrixWorld(true);
-    cl.ids.forEach((id, i) => {
-      const p = new THREE.Vector3(I(TAG_X[i]), I(-STICKER_H / 2 + 0.35 + TAG_ABOVE_HOLES), 0.001);
-      st.mesh.localToWorld(p);
-      tags.push({ id, cluster: key, x: +p.x.toFixed(4), y: +p.y.toFixed(4), z: +p.z.toFixed(4) });
+    stickerOnWall(stUp, best); scene.updateMatrixWorld(true);
+    _tB.set(0, -1, 0).applyQuaternion(stUp.mesh.getWorldQuaternion(q));
+    const flip = _tB.y > 0 ? Math.PI : 0;                          // upright on the up cell
+    h.cells.forEach(c => {
+      const st = c.obj.userData.sticker;
+      stickerOnWall(st, best); st.mesh.rotation.z = flip;
+      scene.updateMatrixWorld(true);
+      const centre = c.obj.getWorldPosition(_tA);
+      const key = (h.color === 'R' ? 'R_' : 'B_') + (centre.z > 0 ? 'AUD' : 'OPP');   // audience is +z
+      const cl = CLUSTERS[key];
+      st.mesh.material.map = stickerTexture(cl); st.mesh.material.needsUpdate = true;
+      cl.ids.forEach((id, i) => {
+        const p = new THREE.Vector3(I(TAG_X[i]), I(-STICKER_H / 2 + 0.35 + TAG_ABOVE_HOLES), 0.001);
+        st.mesh.localToWorld(p);
+        tags.push({ id, cluster: key, x: +p.x.toFixed(4), y: +p.y.toFixed(4), z: +p.z.toFixed(4) });
+      });
     });
-  });
+  }
   return tags;
 }
 
@@ -817,8 +822,7 @@ function updateRobot(dt, inp) {
     R.target = Math.max(0, inp.code.lanceur) * CFG.exitSpeedMax;
     R.hood = CFG.hoodMin + inp.code.capot * (CFG.hoodMax - CFG.hoodMin);
   } else {
-    R.target = THREE.MathUtils.clamp(R.target + (inp.spUp - inp.spDown) * 1.5 * dt, CFG.exitSpeedMin, CFG.exitSpeedMax);
-    R.hood = THREE.MathUtils.clamp(R.hood + inp.hood * 30 * dt, CFG.hoodMin, CFG.hoodMax);
+    R.target = CFG.exitSpeed; R.hood = CFG.hood;   // fixed shooter (the Java code may still drive both)
   }
   const spinT = en ? R.target : 0, a = CFG.spinUp * dt;
   R.fly += Math.max(-a * 1.5, Math.min(a, spinT - R.fly));
@@ -1158,7 +1162,10 @@ function drawBoard() {
   c.fillStyle = ready ? '#7ee08a' : '#f2b134';
   c.fillText(`Flywheel ${R.target.toFixed(1)} m/s ${ready ? '● ready' : '○ spinning'}`, 70, 466);
   c.fillStyle = '#e8eadf';
-  c.fillText(`Hood ${Math.round(R.hood)}°`, 520, 466);
+  const ai = aimInfo(), inRange = shotRange && ai.d >= shotRange[0] && ai.d <= shotRange[1];
+  c.fillStyle = inRange && Math.abs(ai.err) < 0.1 ? '#7ee08a' : '#e8eadf';
+  c.fillText(`HIVE ${ai.d.toFixed(2)} m ${inRange ? '✓' : shotRange ? (ai.d < shotRange[0] ? '↓ too close' : '↑ too far') : ''}`, 470, 466);
+  c.fillStyle = '#e8eadf';
   c.fillText(R.fc ? 'Field-centric' : 'Robot-centric', 720, 466);
   c.fillText(`NECTAR ready ${match.avail} / staged ${match.staged}`, 70, 510);
   c.fillText('Held', 720, 510);
@@ -1217,15 +1224,32 @@ const prevBtn = {};
 const edge = (name, v) => { const r = v && !prevBtn[name]; prevBtn[name] = v; return r; };
 const dz = v => (Math.abs(v) < 0.12 ? 0 : v);
 
+// ---------- Aim assist (hold LT or F) ----------
+// Turns the robot toward the open mouth of our HIVE (red); the board says if the distance is in range.
+// The range is found once with the shot bench (sim.tirTest), for the fixed hood and flywheel speed.
+let shotRange = null;
+function mouthOf(h) { return h.group.localToWorld(new THREE.Vector3(0, (h.upIndex === 0 ? 1 : -1) * I(15.4), 0)); }
+function aimInfo() {
+  const h = hives.find(v => v.color === 'R'), m = mouthOf(h);
+  const dx = m.x - R.x, dz = m.z - R.z, d = Math.hypot(dx, dz);
+  let err = Math.atan2(dz, dx) - R.th; err = Math.atan2(Math.sin(err), Math.cos(err));
+  return { d, err };
+}
+function aimAssist() { const { err } = aimInfo(); return Math.max(-1, Math.min(1, err * 4)); }
+function findShotRange() {
+  const h = hives.find(v => v.color === 'R'), m = mouthOf(h), hits = [];
+  for (let d = 0.5; d <= 2.2; d += 0.025) if (tirTest({ x: m.x - d, z: m.z, th: 0, capot: CFG.hood, vitesse: CFG.exitSpeed }) === 'R') hits.push(d);
+  shotRange = hits.length ? [hits[0], hits[hits.length - 1]] : null;
+}
+
 function gatherInput() {
   const k = c => keys.has(c);
-  const inp = { mx: 0, my: 0, rot: 0, hood: 0, spUp: 0, spDown: 0, shoot: false, intake: false,
+  const inp = { mx: 0, my: 0, rot: 0, hood: 0, spUp: 0, spDown: 0, aim: false, shoot: false, intake: false,
     place: false, hp: false, start: false, cam: false, fc: false, traj: false };
   inp.my += (k('KeyW') ? 1 : 0) - (k('KeyS') ? 1 : 0);
   inp.mx += (k('KeyD') ? 1 : 0) - (k('KeyA') ? 1 : 0);
   inp.rot += (k('KeyE') || k('ArrowRight') ? 1 : 0) - (k('KeyQ') || k('ArrowLeft') ? 1 : 0);
-  inp.hood += (k('KeyT') || k('ArrowUp') ? 1 : 0) - (k('KeyG') || k('ArrowDown') ? 1 : 0);
-  inp.spUp = k('KeyR') ? 1 : 0; inp.spDown = k('KeyF') ? 1 : 0;
+  inp.aim = k('KeyF');                                  // hold: aim assist
   inp.shoot = k('Space'); inp.intake = k('ShiftLeft') || k('ShiftRight');
   inp.place = k('KeyP'); inp.hp = k('KeyN'); inp.start = k('Enter'); inp.cam = k('KeyC'); inp.fc = k('KeyV'); inp.traj = k('KeyL');
   inp.fillR = k('Digit1'); inp.fillB = k('Digit2');
@@ -1234,10 +1258,10 @@ function gatherInput() {
   if (!renderer.xr.isPresenting) for (const gp of navigator.getGamepads?.() ?? []) {
     if (!gp || gp.mapping !== 'standard') continue;
     const a = gp.axes, b = i => gp.buttons[i]?.pressed;
-    inp.mx += dz(a[0]); inp.my -= dz(a[1]); inp.rot += dz(a[2]); inp.hood -= dz(a[3]);
-    inp.shoot ||= (gp.buttons[7]?.value ?? 0) > 0.5; inp.intake ||= b(5);
-    inp.place ||= (gp.buttons[6]?.value ?? 0) > 0.5; inp.hp ||= b(4);
-    inp.spDown += b(0) ? 1 : 0; inp.spUp += b(1) ? 1 : 0;
+    inp.mx += dz(a[0]); inp.my -= dz(a[1]); inp.rot += dz(a[2]);
+    inp.shoot ||= (gp.buttons[7]?.value ?? 0) > 0.5; inp.intake ||= b(5);    // RT shoots, RB intake
+    inp.aim ||= (gp.buttons[6]?.value ?? 0) > 0.3;                          // LT (held): aim assist
+    inp.place ||= b(0); inp.hp ||= b(4);                                     // ✕ / A: place in FLOWER, LB: human player
     inp.start ||= b(2) || b(9); inp.cam ||= b(3); inp.fc ||= b(10); inp.traj ||= b(11);
   }
 
@@ -1261,6 +1285,7 @@ function gatherInput() {
     }
   }
   const cl = v => THREE.MathUtils.clamp(v, -1, 1);
+  if (inp.aim) inp.rot = aimAssist();
   inp.mx = cl(inp.mx); inp.my = cl(inp.my); inp.rot = cl(inp.rot); inp.hood = cl(inp.hood);
   inp.spUp = Math.min(1, inp.spUp); inp.spDown = Math.min(1, inp.spDown);
   return inp;
@@ -1443,6 +1468,7 @@ function entreesDuCode() {
 resetField();
 // Field positions of the 16 AprilTags (metres, world frame), in the starting pose. Console: sim.tags
 const FIELD_TAGS = orientTagStickers();
+findShotRange();
 applyView();
 toast('Free play: practise, then press X / Enter for a timed match');
 const clock = new THREE.Clock();
@@ -1518,7 +1544,7 @@ function salve({ x, z, th = 0, capot, vitesse, n = 4 }) {
 }
 
 // Hooks for quick testing from the console
-window.sim = { camRobot, tags: FIELD_TAGS, R, match, balls, hives, flowers, computeScore, startMatch, CFG, tirTest, balayage, salve, boucheRuche, HALF, I, hub, toFree };
+window.sim = { camRobot, tags: FIELD_TAGS, R, match, balls, hives, flowers, computeScore, startMatch, CFG, tirTest, balayage, salve, boucheRuche, HALF, I, hub, toFree, aimInfo, get shotRange() { return shotRange; } };
 </script>
 </body>
 </html>

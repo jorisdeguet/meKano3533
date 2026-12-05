@@ -25,6 +25,21 @@ python3 -m http.server 8123 --bind 127.0.0.1
 
 Puis ouvrir <http://localhost:8123/labo-vr/ftc/>. L'aide de la page (en anglais, comme l'original) donne les touches. En plus : **M** montre ou cache les humains.
 
+### Le lanceur de la page (simplifié le 2026-12-05)
+
+Le lanceur du vrai robot sera simple : **capot fixe à 64° et volant à 5,15 m/s**. La page fait pareil : plus de touches pour le capot ni pour la vitesse. On marque en se plaçant à la bonne distance de la ruche rouge, face à elle (entre 1,18 et 1,43 m de la bouche, côté public).
+
+| Action | Clavier | Manette (Xbox / PS5) |
+|---|---|---|
+| Tirer | Espace | RT / R2 |
+| Aide à la visée (maintenir) | F | LT / L2 |
+| Ramasser | Shift | RB / R1 |
+| Poser | P | A / ✕ |
+
+L'**aide à la visée** tourne le robot vers la bouche de la ruche rouge. Le tableau affiche `HIVE 1.30 m ✓` quand la distance est bonne et le robot bien tourné, sinon « too close » ou « too far ». Ce n'est qu'une brique : sur le vrai robot, ce sera aux jeunes de la coder, par exemple avec le cap d'un AprilTag (section 5).
+
+Ces touches ne servent que si aucun OpMode Java ne tourne. Pendant un OpMode, c'est le code qui pilote.
+
 ## 2. Faire rouler du code Java (Control Hub simulé)
 
 Il faut Java 17 ou plus. Sur Windows, celui de WPILib convient (`C:\Users\Public\wpilib\2026\jdk\bin` dans le `PATH`). Rien à télécharger.
@@ -144,18 +159,18 @@ Placés d'après le manuel de jeu BIOBUZZ, section 9.9 (figures 9-15 à 9-17) :
 - Un autocollant de 4 tags sur la face avant de chaque cellule de ruche. Les centres sont à ±2,75 et ±6,5 po du milieu, 2,75 po au-dessus de la ligne des deux trous de repère.
 - L'autocollant fait face aux tuiles, le bas vers le centre du terrain.
 
-| IDs | Cellule |
-|---|---|
-| 30 à 33 | Ruche rouge, côté opposé au public |
-| 34 à 37 | Ruche rouge, côté public |
-| 38 à 41 | Ruche bleue, côté public |
-| 42 à 45 | Ruche bleue, côté opposé au public |
+| IDs | Cellule | Au départ |
+|---|---|---|
+| 30 à 33 | Ruche rouge, côté opposé au public | en bas |
+| 34 à 37 | Ruche rouge, côté public | en haut |
+| 38 à 41 | Ruche bleue, côté public | en bas |
+| 42 à 45 | Ruche bleue, côté opposé au public | en haut |
 
 Les ruches ont aussi été placées comme dans le manuel : à 25,5 po l'une de l'autre (centre à centre), sur une ligne rouge-bleu. Les vrais motifs 36h11 sont dessinés : une caméra simulée pourra les lire.
 
 Pour les voir : <http://localhost:8123/labo-vr/ftc/?vue=3>, ou dans l'encadré « Caméra du robot » (section 5). Dans la console, `sim.tags` donne la position de chaque tag sur le terrain, en mètres.
 
-⚠️ **Limite connue.** Dans le simulateur, les deux cellules d'une ruche sont l'une au-dessus de l'autre sur le même bras. Sur le vrai terrain, elles sont côte à côte sur un bras en V, bouches vers le haut (figures 9-9 et 9-10). Le manuel met l'autocollant sur le fond de la cellule ; dans le sim, ces fonds se font face contre le pivot et seraient invisibles. **En attendant une ruche fidèle, l'autocollant est sur la paroi extérieure de la cellule** (`[GUESS]` dans `addTagSticker`). Les IDs et l'écart entre les tags restent ceux du manuel.
+⚠️ **Limite connue.** Dans le simulateur, les deux cellules d'une ruche sont l'une au-dessus de l'autre sur le même bras. Sur le vrai terrain, elles sont côte à côte sur un bras en V, bouches vers le haut (figures 9-9 et 9-10). Le manuel met l'autocollant sur le fond de la cellule ; dans le sim, ces fonds se font face contre le pivot et seraient invisibles. **En attendant une ruche fidèle, l'autocollant est sur la face plate du bas de la cellule** (`[GUESS]` dans `orientTagStickers`). La paroi est choisie sur la cellule qui part en haut. L'autre cellule a son autocollant au même endroit, donc à l'envers au départ : quand la ruche bascule, elle passe en haut et ses tags se retrouvent en bas, comme ceux de la première. Le terrain est symétrique : la ruche bleue est la rouge tournée d'un demi-tour. Les IDs et l'écart entre les tags restent ceux du manuel.
 
 ## 5. Caméra du robot (ajoutée le 2026-12-05)
 
@@ -200,4 +215,6 @@ Essayé le 2026-12-05 avec « 24698 2026-2027 MECANUM MOD » : W avance, D gliss
 
 ### Manette PS5 (ou PS4) en USB
 
-Brancher la manette, puis appuyer sur un bouton : Chrome la voit comme une manette standard. Elle conduit le robot de la page comme une manette Xbox. Dans le code Java, les noms PlayStation existent aussi, comme dans le SDK : `gamepad1.cross` (= `a`), `circle` (= `b`), `square` (= `x`), `triangle` (= `y`), `options` (= `start`), `share` (= `back`), `touchpad`. Pas encore essayé avec une vraie manette PS5.
+Brancher la manette, puis appuyer sur un bouton : Chrome la voit comme une manette standard. Elle conduit le robot de la page comme une manette Xbox. Dans le code Java, les noms PlayStation existent aussi, comme dans le SDK : `gamepad1.cross` (= `a`), `circle` (= `b`), `square` (= `x`), `triangle` (= `y`), `options` (= `start`), `share` (= `back`), `touchpad`.
+
+Dans la page : **R2 tire, L2 vise** (aide à la visée), R1 ramasse, ✕ pose, L1 appelle le joueur humain. Voir la section 1.
