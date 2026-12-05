@@ -9,8 +9,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 /**
- * Autonome : part de la position de départ du simulateur (côté rouge, contre le mur), va au point
- * de tir à 1,2 m de la ruche rouge, et tire les 4 POLLEN préchargés.
+ * Autonome : part de la position de départ du simulateur (côté rouge, contre le mur), glisse sur
+ * sa droite jusqu'en face de la ruche rouge (à environ 1,3 m), et tire les 4 POLLEN préchargés.
  */
 @Autonomous(name = "Auto : tir dans la ruche", group = "Labo")
 public class AutoTirRuche extends LinearOpMode {
@@ -44,8 +44,8 @@ public class AutoTirRuche extends LinearOpMode {
     lanceur.setVelocity(cible);
     capot.setPosition(ConfigRobot.positionCapot(ConfigRobot.TIR_CAPOT_DEG));
 
-    // 2. Aller au point de tir : 0,20 m vers l'avant, 0,30 m vers la droite.
-    deplacer(0.20, 0.30, 0.5);
+    // 2. Aller au point de tir : 0,85 m vers la droite, sans avancer.
+    deplacer(0, 0.85, 0.5);
 
     // 3. Tirer 4 fois, en attendant à chaque fois que le lanceur ait repris sa vitesse.
     for (int tir = 1; tir <= 4 && opModeIsActive(); tir++) {

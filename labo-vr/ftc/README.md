@@ -95,6 +95,8 @@ Une vraie manette USB ou les manettes du Quest marchent aussi. Pour le casque, v
 
 ### Testé le 2026-11-28
 
+Le 2026-12-05, la ruche a été tournée pour suivre le manuel (section 4). L'autonome glisse maintenant de 0,85 m vers la droite, sans avancer. Une salve de 4 POLLEN depuis ce point fait encore basculer la ruche rouge (+20 points). Le code Java n'a pas été relancé de bout en bout ce jour-là.
+
 - **Autonome** : le robot s'arrête à 1 cm du point de tir et tire les 4 POLLEN. La ruche rouge bascule (+20 points), et le 4e POLLEN tombe dans la nouvelle cellule du haut.
 - **Téléop** : W avance, D glisse à droite, E tourne à droite (l'IMU donne un lacet négatif), X lance le lanceur, qui se stabilise à 5,15 m/s.
 - Le code de l'équipe compile aussi en Java 8 (`javac --release 8`).
@@ -105,7 +107,7 @@ Oui, mais **la vitesse de sortie doit être précise**. Les essais ont été fai
 
 **Correction du simulateur d'abord.** Au départ, aucun tir n'entrait. La boîte de collision de la ruche avait un « couvercle » juste au-dessus de la bouche, et la balle rebondissait dessus. Au-dessus de la bouche ouverte, la balle tombe maintenant dedans (correction marquée dans `collideHive`).
 
-Tirs vers la ruche rouge, robot face à elle, du côté rouge. La distance se mesure du lanceur à la bouche de la cellule du haut, qui est à 1,46 m du sol.
+Tirs vers la ruche rouge, robot face à elle, du côté rouge. Ce tableau date d'avant la ruche tournée selon le manuel (2026-12-05, section 4) : refaire les essais avant de s'y fier. La distance se mesure du lanceur à la bouche de la cellule du haut, qui est à 1,46 m du sol.
 
 | Distance | Combinaisons qui marquent (sur 3 025 essayées) | Exemple de plage qui marche |
 |---|---|---|
@@ -124,11 +126,33 @@ Tirs vers la ruche rouge, robot face à elle, du côté rouge. La distance se me
 Pour refaire les essais, dans la console du navigateur (F12) :
 
 ```js
-sim.balayage({ x: -1.396, z: -0.31, capots: [40, 78, 2], vitesses: [3, 9, 0.05] })   // liste [capot, vitesse] qui marquent
-sim.tirTest({ x: -1.396, z: -0.31, capot: 64, vitesse: 5.15 })                       // 'R', 'B' ou null
-sim.salve({ x: -1.396, z: -0.31, capot: 64, vitesse: 5.15, n: 4 })                   // 4 vrais tirs, visibles
+sim.balayage({ x: -1.6, z: 0.24, capots: [40, 78, 2], vitesses: [3, 9, 0.05] })   // liste [capot, vitesse] qui marquent
+sim.tirTest({ x: -1.6, z: 0.24, capot: 64, vitesse: 5.15 })                       // 'R', 'B' ou null
+sim.salve({ x: -1.6, z: 0.24, capot: 64, vitesse: 5.15, n: 4 })                   // 4 vrais tirs, visibles
+sim.boucheRuche(sim.hives[0])                                                     // position de la bouche rouge
 ```
 
-`x` et `z` sont en mètres, avec le centre du terrain à 0 et le côté rouge vers les `x` négatifs. La ruche rouge est à `z = −0,31`.
+`x` et `z` sont en mètres, avec le centre du terrain à 0 et le côté rouge vers les `x` négatifs. Depuis le 2026-12-05, la ruche rouge est à `x = −0,32`, `z = 0`, et sa bouche du haut à `z ≈ 0,20`. Le point de tir de l'autonome est `x = −1,60`, `z = 0,24` (le robot contre le mur rouge) : ça marque de 5,05 à 5,30 m/s, et de `z = 0,17` à `0,31`.
 
 ⚠️ Tout dépend des valeurs `[GUESS]` du simulateur (forme exacte des cellules, rebonds, seuil de bascule). Les chiffres servent à comparer des réglages entre eux, pas à régler le vrai lanceur.
+
+## 4. AprilTags du terrain (ajoutés le 2026-12-05)
+
+Placés d'après le manuel de jeu BIOBUZZ, section 9.9 (figures 9-15 à 9-17) :
+
+- Famille **36h11**, tags de **3,25 po** (8,26 cm) de côté.
+- Un autocollant de 4 tags sur la face avant de chaque cellule de ruche. Les centres sont à ±2,75 et ±6,5 po du milieu, 2,75 po au-dessus de la ligne des deux trous de repère.
+- L'autocollant fait face aux tuiles, le bas vers le centre du terrain.
+
+| IDs | Cellule |
+|---|---|
+| 30 à 33 | Ruche rouge, côté opposé au public |
+| 34 à 37 | Ruche rouge, côté public |
+| 38 à 41 | Ruche bleue, côté public |
+| 42 à 45 | Ruche bleue, côté opposé au public |
+
+Les ruches ont aussi été placées comme dans le manuel : à 25,5 po l'une de l'autre (centre à centre), sur une ligne rouge-bleu. Les vrais motifs 36h11 sont dessinés : une caméra simulée pourra les lire.
+
+Pour les voir : <http://localhost:8123/labo-vr/ftc/?vue=3> (vue à la hauteur de la caméra du robot). Dans la console, `sim.tags` donne la position de chaque tag sur le terrain, en mètres.
+
+⚠️ **Limite connue.** Dans le simulateur, les deux cellules d'une ruche sont l'une au-dessus de l'autre sur le même bras. Sur le vrai terrain, elles sont côte à côte sur un bras en V, bouches vers le haut (figures 9-9 et 9-10). Résultat : les autocollants des cellules du bas (IDs 30 à 33 et 38 à 41) regardent vers le haut et sont difficiles à voir depuis un robot. Il faudra refaire la forme de la ruche pour que ce soit juste.

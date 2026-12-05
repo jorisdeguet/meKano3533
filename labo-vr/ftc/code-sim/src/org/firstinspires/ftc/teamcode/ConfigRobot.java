@@ -26,8 +26,8 @@ public final class ConfigRobot {
   public static final double POUSSEUR_TIR = 1.0;
 
   /**
-   * Tir trouvé avec le banc d'essai du simulateur (2026-11-28) : robot à 1,2 m de la bouche de la
-   * ruche rouge, face à elle. La vitesse doit rester entre 4,9 et 5,35 m/s.
+   * Tir trouvé avec le banc d'essai du simulateur (2026-12-05, ruche placée selon le manuel) : robot à 1,3 m de la bouche de la
+   * ruche rouge, face à elle. La vitesse doit rester entre 5,05 et 5,30 m/s.
    */
   public static final double TIR_CAPOT_DEG = 64;
   public static final double TIR_VITESSE_MS = 5.15;
