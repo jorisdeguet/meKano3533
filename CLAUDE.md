@@ -32,6 +32,12 @@ Ce dépôt **public** documente les robots de l'équipe et sert de **site** (Git
 - Dates **absolues** (2026-11-28), jamais « hier » ni « la semaine prochaine ».
 - Toujours terminer en vérifiant les liens relatifs (fichiers et ancres) de tous les `.md`, hors `exemples/externes` et `vision/.venv`.
 
+## Le code reste celui des jeunes
+
+- Le code des robots est **la responsabilité des jeunes**. Claude ne met pas de programmes complets ou « finis » dans le dépôt.
+- Claude fournit des **briques de base** (un exemple minimal, une fonction de calcul, un gabarit à compléter) et des **outils** (simulateurs, testeur de caméra, scripts de diagnostic, vérification des liens).
+- Un exemple montre une seule idée, en peu de lignes, et laisse le reste à écrire. En cas de doute, demander à Joris avant d'ajouter du code d'OpMode.
+
 ## Vocabulaire fixe
 
 - Le futur contrôleur s'appelle **« SystemCore de Limelight »**. Il n'est pas fait par NI. Aujourd'hui, les robots sont sur roboRIO avec WPILib 2026.

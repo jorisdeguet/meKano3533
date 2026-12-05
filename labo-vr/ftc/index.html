@@ -42,13 +42,14 @@
   <kbd>Shift</kbd> intake (hold) · <kbd>Space</kbd> shoot · <kbd>T</kbd>/<kbd>G</kbd> hood · <kbd>R</kbd>/<kbd>F</kbd> flywheel speed<br>
   <kbd>P</kbd> place in FLOWER · <kbd>N</kbd> human player (in LOADING ZONE)<br>
   <kbd>Enter</kbd> start match / back to free play · <kbd>C</kbd> camera · <kbd>V</kbd> field/robot-centric · <kbd>L</kbd> aim arc · <kbd>H</kbd> hide<br>
-  <kbd>1</kbd>/<kbd>2</kbd> test: drop a POLLEN into the red/blue HIVE · <kbd>M</kbd> humains (1,70 m)<br>
+  <kbd>1</kbd>/<kbd>2</kbd> test: drop a POLLEN into the red/blue HIVE · <kbd>M</kbd> humains (1,70 m) · <kbd>O</kbd> caméra du robot<br>
   <a href="../" style="color:#f2b134">← Terrain FRC 2026</a><br>
   <span class="dim">Drag to look around. Xbox/PS pads work too (FTC layout). On Quest: Enter VR, the controller map floats at your left.</span>
 </div>
 
 <script type="module">
 import * as THREE from 'three';
+import { creerCameraRobot } from './camera-robot.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
 import { creerFoule } from '../humains.js';
@@ -284,13 +285,22 @@ function stickerTexture(cl) {
 }
 // The sticker under a CELL. Its texture's "up" is chosen later (orientTagStickers) so that its
 // bottom edge points toward the field centre in the starting pose, as on the real field.
-function addTagSticker(cell) {
+// [GUESS] Le manuel met l'autocollant sur le fond de la cellule (§9.9). Dans ce simulateur, les deux
+// cellules sont empilées sur le bras et leurs fonds se font face contre le pivot : invisibles. En attendant
+// une ruche fidèle (figures 9-9 et 9-10), l'autocollant va sur la paroi tournée vers l'extérieur.
+function addTagSticker(cell, P) {
   const holder = new THREE.Group();
-  holder.position.y = -I(6.1);                                   // just outside the CELL's bottom face
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(I(STICKER_W), I(STICKER_H)), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  mesh.rotation.x = Math.PI / 2;                                 // faces out of the bottom (cell-local -y)
-  mesh.position.z = 0;
-  holder.add(mesh); cell.add(holder); cell.userData.sticker = { holder, mesh };
+  holder.add(mesh); cell.add(holder); cell.userData.sticker = { holder, mesh, P };
+}
+// Place the sticker on wall i of the pentagon, facing out of the cell.
+function stickerOnWall(st, i) {
+  const a = st.P[i], b = st.P[(i + 1) % 5], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+  let nx = b[1] - a[1], nz = -(b[0] - a[0]); const L = Math.hypot(nx, nz); nx /= L; nz /= L;
+  if (nx * mx + nz * mz < 0) { nx = -nx; nz = -nz; }               // outward
+  st.holder.position.set(I(mx + nx * 0.3), 0, I(mz + nz * 0.3));
+  st.holder.rotation.set(0, Math.atan2(nx, nz), 0);                // plane normal (+z) -> outward
+  st.mesh.rotation.set(0, 0, 0);
 }
 const _tA = new THREE.Vector3(), _tB = new THREE.Vector3();
 function orientTagStickers() {
@@ -302,11 +312,19 @@ function orientTagStickers() {
     const key = (h.color === 'R' ? 'R_' : 'B_') + (centre.z > 0 ? 'AUD' : 'OPP');   // audience is +z
     const cl = CLUSTERS[key];
     st.mesh.material.map = stickerTexture(cl); st.mesh.material.needsUpdate = true;
-    for (const yaw of [Math.PI / 2, -Math.PI / 2]) {             // tag row along the crossbar
-      st.holder.rotation.y = yaw; scene.updateMatrixWorld(true);
-      _tB.set(0, -1, 0).applyQuaternion(st.mesh.getWorldQuaternion(new THREE.Quaternion()));   // sticker "down"
-      if (_tB.z * -centre.z >= 0) break;                         // bottom edge toward the field centre
+    // The wall that faces most toward its side of the field (audience +z or opposite -z), a bit downward.
+    let best = 0, bestScore = -Infinity; const side = centre.z > 0 ? 1 : -1;
+    for (let i = 0; i < 5; i++) {
+      stickerOnWall(st, i); scene.updateMatrixWorld(true);
+      _tB.set(0, 0, 1).applyQuaternion(st.mesh.getWorldQuaternion(new THREE.Quaternion()));
+      const score = _tB.z * side - 0.3 * _tB.y;
+      if (score > bestScore) { bestScore = score; best = i; }
     }
+    stickerOnWall(st, best);
+    // Upright: the sticker's "down" edge should point down in the world.
+    scene.updateMatrixWorld(true);
+    _tB.set(0, -1, 0).applyQuaternion(st.mesh.getWorldQuaternion(new THREE.Quaternion()));
+    if (_tB.y > 0) st.mesh.rotation.z = Math.PI;
     scene.updateMatrixWorld(true);
     cl.ids.forEach((id, i) => {
       const p = new THREE.Vector3(I(TAG_X[i]), I(-STICKER_H / 2 + 0.35 + TAG_ABOVE_HOLES), 0.001);
@@ -380,7 +398,7 @@ function buildCell(frameMat, mirror = false) {
     wall.rotation.y = -Math.atan2(dz, dx);
     addBox(c, I(0.7), I(12), I(0.7), frameMat, I(a[0]), 0, I(a[1]));
   }
-  addTagSticker(c);                                                // [CM] AprilTag cluster on the bottom face (§9.9)
+  addTagSticker(c, P);                                             // AprilTag cluster (§9.9), see addTagSticker
   return c;
 }
 
@@ -542,6 +560,8 @@ buildFrame();
 const hives = [buildHive('R', -HIVE_Z), buildHive('B', HIVE_Z)];
 const flowers = FLOWER_SPOTS.map(([x, s]) => buildFlower(x, s));
 const robotMesh = buildRobot();
+// Caméra du robot (encadré en bas à droite) : rendu simulé ou vraie webcam, AprilTags et balles détectés. Voir camera-robot.js.
+const camRobot = creerCameraRobot({ renderer, scene, robotMesh, I, cacher: [rig] });
 
 // Trois humains de 1,70 m, pour l'échelle : pilote et entraîneur rouges de chaque côté de la vue
 // « Driver station », et un pilote bleu en face.
@@ -1306,7 +1326,8 @@ function manette1() {
   const k = c => keys.has(c);
   const g = { left_stick_x: 0, left_stick_y: 0, right_stick_x: 0, right_stick_y: 0, left_trigger: 0, right_trigger: 0,
     a: false, b: false, x: false, y: false, left_bumper: false, right_bumper: false,
-    dpad_up: false, dpad_down: false, dpad_left: false, dpad_right: false, start: false, back: false };
+    dpad_up: false, dpad_down: false, dpad_left: false, dpad_right: false, start: false, back: false,
+    left_stick_button: false, right_stick_button: false, guide: false, touchpad: false };
   g.left_stick_y += (k('KeyS') ? 1 : 0) - (k('KeyW') ? 1 : 0);          // vers le haut = négatif, comme sur une vraie manette
   g.left_stick_x += (k('KeyD') ? 1 : 0) - (k('KeyA') ? 1 : 0);
   g.right_stick_x += (k('KeyE') || k('ArrowRight') ? 1 : 0) - (k('KeyQ') || k('ArrowLeft') ? 1 : 0);
@@ -1323,6 +1344,7 @@ function manette1() {
     g.left_trigger = Math.max(g.left_trigger, gp.buttons[6]?.value ?? 0); g.right_trigger = Math.max(g.right_trigger, gp.buttons[7]?.value ?? 0);
     g.a ||= b(0); g.b ||= b(1); g.x ||= b(2); g.y ||= b(3); g.left_bumper ||= b(4); g.right_bumper ||= b(5);
     g.back ||= b(8); g.start ||= b(9); g.dpad_up ||= b(12); g.dpad_down ||= b(13); g.dpad_left ||= b(14); g.dpad_right ||= b(15);
+    g.left_stick_button ||= b(10); g.right_stick_button ||= b(11); g.guide ||= b(16); g.touchpad ||= b(17);   // 17 : pavé tactile PS4 / PS5
   }
   const session = renderer.xr.getSession();
   if (session) for (const src of session.inputSources) {
@@ -1339,6 +1361,8 @@ function manette1() {
     }
   }
   for (const c of ['left_stick_x', 'left_stick_y', 'right_stick_x', 'right_stick_y']) g[c] = THREE.MathUtils.clamp(g[c], -1, 1);
+  // Noms PlayStation, comme dans le SDK FTC : ✕ = A, ○ = B, □ = X, △ = Y, Options = START, Create/Share = BACK.
+  Object.assign(g, { cross: g.a, circle: g.b, square: g.x, triangle: g.y, options: g.start, share: g.back, ps: g.guide });
   return g;
 }
 
@@ -1355,6 +1379,7 @@ function echangerHub() {
   lignes.push(`roues=${roueDist.map(v => v.toFixed(5)).join(',')},${vRoues.join(',')}`);
   lignes.push(`lacet=${(-THREE.MathUtils.radToDeg(R.th)).toFixed(3)}`);          // IMU : positif = vers la gauche
   lignes.push(`lanceur=${R.fly.toFixed(4)}`);
+  lignes.push(camRobot.ligneHub());
   if (hub.cmd) { lignes.push(`cmd=${hub.cmd}`); hub.cmd = null; }
   hub.enVol = true;
   fetch(URL_HUB, { method: 'POST', body: lignes.join('\n') })
@@ -1439,6 +1464,7 @@ renderer.setAnimationLoop(() => {
   updateBalls(dt);
   updateVisuals(dt);
   updateRig(dt);
+  camRobot.mettreAJour(dt, renderer.xr.isPresenting);
   hudTimer -= dt;
   if (hudTimer <= 0 || hudDirty) { drawBoard(); hudTimer = 0.1; hudDirty = false; }
   renderer.render(scene, camera);
@@ -1492,7 +1518,7 @@ function salve({ x, z, th = 0, capot, vitesse, n = 4 }) {
 }
 
 // Hooks for quick testing from the console
-window.sim = { tags: FIELD_TAGS, R, match, balls, hives, flowers, computeScore, startMatch, CFG, tirTest, balayage, salve, boucheRuche, HALF, I, hub, toFree };
+window.sim = { camRobot, tags: FIELD_TAGS, R, match, balls, hives, flowers, computeScore, startMatch, CFG, tirTest, balayage, salve, boucheRuche, HALF, I, hub, toFree };
 </script>
 </body>
 </html>

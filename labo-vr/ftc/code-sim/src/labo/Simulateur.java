@@ -87,6 +87,7 @@ public final class Simulateur {
     carte.put("capot", capot);
     carte.put("pousseur", pousseur);
     carte.put("imu", imu);
+    carte.put("CAM", new WebcamSim("CAM"));   // la webcam, nommée comme sur DeDe
     chercherOpModes();
   }
 
@@ -261,6 +262,7 @@ public final class Simulateur {
         for (int k = 0; k < 4; k++) roues[k].mesurer(Double.parseDouble(d[k]) * TICKS_PAR_METRE, Double.parseDouble(d[k + 4]) * TICKS_PAR_METRE);
       }
       case "lacet" -> imu.mesurer(Double.parseDouble(valeur));
+      case "vision" -> VisionSim.lire(valeur);
       case "lanceur" -> lanceur.mesurer(0, Double.parseDouble(valeur) * TICKS_PAR_MS_LANCEUR);
       case "cmd" -> {
         if (valeur.startsWith("init:")) init(valeur.substring(5));

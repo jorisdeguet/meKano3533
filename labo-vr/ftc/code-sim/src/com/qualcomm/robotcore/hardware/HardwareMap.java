@@ -1,7 +1,11 @@
 package com.qualcomm.robotcore.hardware;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Les appareils du robot, par nom. Les noms sont ceux de la « configuration » choisie sur le Driver
@@ -38,5 +42,19 @@ public class HardwareMap {
               + ". Appareils de la configuration : " + appareils.keySet());
     }
     return classOrInterface.cast(d);
+  }
+
+  /** Tous les appareils d'un type, dans l'ordre de la configuration. */
+  public <T> List<T> getAll(Class<? extends T> classOrInterface) {
+    List<T> l = new ArrayList<>();
+    for (HardwareDevice d : appareils.values()) if (classOrInterface.isInstance(d)) l.add(classOrInterface.cast(d));
+    return l;
+  }
+
+  /** Les noms sous lesquels un appareil est dans la configuration. */
+  public Set<String> getNamesOf(HardwareDevice device) {
+    Set<String> noms = new LinkedHashSet<>();
+    for (Map.Entry<String, HardwareDevice> e : appareils.entrySet()) if (e.getValue() == device) noms.add(e.getKey());
+    return noms;
   }
 }

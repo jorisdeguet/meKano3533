@@ -12,4 +12,6 @@ public class Gamepad {
   public volatile boolean left_bumper, right_bumper;
   public volatile boolean left_stick_button, right_stick_button;
   public volatile boolean start, back, guide;
+  /** Noms PlayStation (PS4, PS5), comme dans le SDK FTC : les mêmes boutons que a, b, x, y, start, back, guide. */
+  public volatile boolean cross, circle, square, triangle, options, share, ps, touchpad;
 }

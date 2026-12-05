@@ -153,6 +153,33 @@ Placés d'après le manuel de jeu BIOBUZZ, section 9.9 (figures 9-15 à 9-17) :
 
 Les ruches ont aussi été placées comme dans le manuel : à 25,5 po l'une de l'autre (centre à centre), sur une ligne rouge-bleu. Les vrais motifs 36h11 sont dessinés : une caméra simulée pourra les lire.
 
-Pour les voir : <http://localhost:8123/labo-vr/ftc/?vue=3> (vue à la hauteur de la caméra du robot). Dans la console, `sim.tags` donne la position de chaque tag sur le terrain, en mètres.
+Pour les voir : <http://localhost:8123/labo-vr/ftc/?vue=3>, ou dans l'encadré « Caméra du robot » (section 5). Dans la console, `sim.tags` donne la position de chaque tag sur le terrain, en mètres.
 
-⚠️ **Limite connue.** Dans le simulateur, les deux cellules d'une ruche sont l'une au-dessus de l'autre sur le même bras. Sur le vrai terrain, elles sont côte à côte sur un bras en V, bouches vers le haut (figures 9-9 et 9-10). Résultat : les autocollants des cellules du bas (IDs 30 à 33 et 38 à 41) regardent vers le haut et sont difficiles à voir depuis un robot. Il faudra refaire la forme de la ruche pour que ce soit juste.
+⚠️ **Limite connue.** Dans le simulateur, les deux cellules d'une ruche sont l'une au-dessus de l'autre sur le même bras. Sur le vrai terrain, elles sont côte à côte sur un bras en V, bouches vers le haut (figures 9-9 et 9-10). Le manuel met l'autocollant sur le fond de la cellule ; dans le sim, ces fonds se font face contre le pivot et seraient invisibles. **En attendant une ruche fidèle, l'autocollant est sur la paroi extérieure de la cellule** (`[GUESS]` dans `addTagSticker`). Les IDs et l'écart entre les tags restent ceux du manuel.
+
+## 5. Caméra du robot (ajoutée le 2026-12-05)
+
+Un encadré en bas à droite montre ce que voit la webcam du robot. **O** le cache ou le montre.
+
+- **Source** : « simulée » (une C270 posée sur le robot : 640 × 480, 36,3° en hauteur, 10 images par seconde) ou « vraie webcam » (celle de l'ordinateur, pour essayer avec de vrais tags et de vraies balles).
+- **Par-dessus l'image** : les AprilTags reconnus (cadre vert et ID, même détecteur que le [testeur de caméra](../../vision/testeur-camera.md)) et les balles trouvées par leur couleur (cercle jaune, rouge ou bleu).
+- **Position de la caméra** `[GUESS]` : 8 po devant le centre du robot, 10 po de haut, inclinée de 35° vers le haut (les tags des ruches sont à environ 1,1 m du sol). À remplacer par les mesures de DeDe. Dans la console : `sim.camRobot.etat.montage`, puis `sim.camRobot.placer()`.
+- **Pièges visibles exprès** : le panneau BIOBUZZ en nid d'abeille a la couleur du POLLEN et donne de fausses balles jaunes ; un humain bleu peut passer pour une balle bleue (**M** cache les humains).
+
+### Avec le code Java
+
+Les tags vus par l'encadré partent au Control Hub simulé. Le code Java les lit avec la même API que sur le vrai robot : `VisionPortal`, `AprilTagProcessor`, `AprilTagLibrary`, `AprilTagGameDatabase` (tags BIOBUZZ 30 à 45, 3,25 po), et une webcam nommée `CAM` dans la configuration, comme sur DeDe. C'est une version réduite du SDK, dans `code-sim/src/org/firstinspires/ftc/vision/`.
+
+Pour essayer le programme de diagnostic de DeDe sans le recopier :
+
+```bash
+./labo-vr/ftc/code-sim/lancer.sh --code ftc/teamcode/DiagnosticCameras.java --demarrer "Diagnostic caméras et AprilTags"
+```
+
+(depuis la racine du dépôt ; `--code` accepte aussi un dossier). Essayé le 2026-12-05 : les tags 34 à 37 sont listés en télémétrie, mais à **276 cm au lieu de 138 cm**. Le programme suppose des tags de 16,51 cm, alors que ceux de BIOBUZZ font 8,26 cm. C'est la même erreur que sur le vrai robot : un bon exercice pour corriger `TAILLE_TAG_CM`.
+
+Limites : une seule caméra (le changement A / B ne fait rien), pas de « Camera Stream », et `setLensIntrinsics` est ignoré.
+
+### Manette PS5 (ou PS4) en USB
+
+Brancher la manette, puis appuyer sur un bouton : Chrome la voit comme une manette standard. Elle conduit le robot de la page comme une manette Xbox. Dans le code Java, les noms PlayStation existent aussi, comme dans le SDK : `gamepad1.cross` (= `a`), `circle` (= `b`), `square` (= `x`), `triangle` (= `y`), `options` (= `start`), `share` (= `back`), `touchpad`. Pas encore essayé avec une vraie manette PS5.
