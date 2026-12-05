@@ -5,6 +5,9 @@ has_children: true
 ---
 # Vision — primitives
 
+{: .astuce }
+**Mesurer une webcam et détecter une balle, sans rien installer** : l'[outil caméra](camera-fov/index.html) et ses résultats pour la [C270 de DeDe](camera-c270.md).
+
 Prototype Python/OpenCV, qui tourne sur Mac avec une webcam ou des photos, pour mettre au point la détection avant de la porter sur le robot.
 
 | Fonction | Rôle |

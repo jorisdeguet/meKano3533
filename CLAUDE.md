@@ -15,7 +15,7 @@ Ce dépôt **public** documente les robots de l'équipe et sert de **site** (Git
 | `WORKFLOW.md` | Cloner, coder, déployer, committer, sous Windows et Mac. |
 | `robots/<nom>/` | Un dossier par robot : `inventaire.md`, `schema/`, programmes de test. `index.md` = la page du robot. **DeDe** (FTC 24698, `robots/dede/`, copie de son code dans `code-AAAA-MM-JJ/`), **Lulu** (swerve) et **HankLeTank** (`robots/hankletank/`, 4 roues fixes, « tank »). |
 | `exemples/` | `README.md` (catalogue) et `recuperer.sh`. `exemples/externes/` est téléchargé et **jamais versionné**. |
-| `vision/` | Primitives Python et OpenCV (prototype sur ordinateur). |
+| `vision/` | Primitives Python et OpenCV (prototype sur ordinateur). `camera-fov/` : outil web (champ de vision, balle) ; résultats C270 dans `camera-c270.md`. |
 | `labo-vr/` | **Public**, relié depuis `simulateurs/index.md` : simulateur VR d'un terrain FRC avec three.js et WebXR, relié au code WPILib en simulation (`labo-vr/robot-sim`, NetworkTables). Le terrain **FTC** (BIOBUZZ, REV Control Hub, code Java simulé dans `labo-vr/ftc/code-sim`) est à part : `labo-vr/ftc/README.md`. Garder FRC et FTC séparés. Mode d'emploi : `labo-vr/README.md`. |
 | `outils/` | OpenDS, scripts NetworkTables. |
 | `questions-bastien-dionne.md` | Questions en attente pour le mentor. |

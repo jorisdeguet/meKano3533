@@ -71,6 +71,9 @@ Un nouveau problème ? Ajoute-le ici avec le lien « ✏️ Modifier cette page 
 | Tag vu mais « inconnu », sans distance | ID hors de la liste du programme | Élargir la liste (`DERNIER_ID`) |
 | Distance fausse d'un facteur constant | Mauvaise taille de tag dans le code | Mesurer le carré **noir** |
 | Distance fausse et irrégulière | Webcam sans calibration connue | C270 ou C920, sinon la calibrer |
+| Distance environ 10 % trop grande avec une C270 | Le SDK suppose une focale de 822 px ; mesurée à environ 740 px le 2026-12-05 (à confirmer) | Comparer à une distance mesurée au ruban ; voir [Caméra C270](vision/camera-c270.md#pour-dede) |
+| L'outil caméra n'a pas d'image | Permission caméra refusée, ou navigateur intégré de Claude | Ouvrir l'[outil caméra](vision/camera-fov/index.html) dans Chrome ou Safari et autoriser la caméra |
+| Balle au soleil vue plus loin qu'elle n'est | Le côté éclairé sort des seuils de couleur | Voir les [pièges de la détection de balle](vision/camera-c270.md#les-pièges-vus) |
 | Aucun tag vu | Trop loin, flou, reflet, autre famille | Approcher, éclairer ; tags **36h11** |
 
 </details>

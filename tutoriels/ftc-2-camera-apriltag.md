@@ -164,6 +164,7 @@ Montrer les tags à la caméra.
 | `Tags vus : 0`, tag bien en face | Trop loin, trop petit, flou, reflet, ou tag d'une autre famille | Approcher, éclairer sans reflet ; vérifier que c'est du **36h11** |
 | Tag « inconnu », sans distance | L'ID n'est pas dans la liste du programme | Changer `DERNIER_ID` dans le code |
 | Peu d'images par seconde | Résolution trop haute, ou deux caméras à la fois | 640 × 480 suffit |
+| Distance environ 10 % trop grande avec une C270 | Le SDK suppose une focale de 822 px ; mesurée à environ 740 px le 2026-12-05 (à confirmer) | Comparer à une distance mesurée au ruban ; voir [Caméra C270](../vision/camera-c270.md#pour-dede) |
 
 </details>
 

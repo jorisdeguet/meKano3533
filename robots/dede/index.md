@@ -96,6 +96,11 @@ La console est alors sur <http://localhost:18080>. Pour `adb` vers le Control Hu
 
 ## Journal
 
+### 2026-12-05 : champ de vision de la C270 (même modèle, sur le Mac)
+
+- ✅ Champ de vision mesuré : **46,4° en largeur, 36,3° en hauteur** en 640 × 480. La focale est d'environ 740 px, alors que le SDK FTC suppose 822 px : les distances d'AprilTag seraient environ 11 % trop grandes. À vérifier sur DeDe.
+- ✅ Balles de tennis : 5 sur 5 trouvées par leur couleur, sans fausse détection. Détails : [Caméra C270](../../vision/camera-c270.md).
+
 ### 2026-12-03 : caméra et AprilTags
 
 - ✅ Webcam C270 : image à 30 images par seconde en 640 × 480.
@@ -112,6 +117,8 @@ La console est alors sur <http://localhost:18080>. Pour `adb` vers le Control Hu
 - Ajoutés : `VideoCameras.java` et `DiagnosticCameras.java`. Compilation ✅.
 
 ## Prochaines étapes
+
+- [ ] Tag et balle à **1,00 m mesuré** : comparer avec la distance annoncée, puis corriger la focale si besoin (`setLensIntrinsics`, voir [Caméra C270](../../vision/camera-c270.md#pour-dede)).
 
 - [ ] Trouver pourquoi la 2ᵉ webcam n'est pas détectée (câble, port USB), puis faire **Scan** dans Configure Robot.
 - [ ] Mesurer les tags imprimés et vérifier la distance au ruban (50 cm et 100 cm).

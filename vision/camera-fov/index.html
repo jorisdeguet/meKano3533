@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caméra : champ de vision et balle</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; background: #f6f7f9; color: #222; }
+  h1 { font-size: 1.2rem; margin: 0 0 8px; }
+  .ligne { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+  label { font-size: .9rem; }
+  input[type=number] { width: 5.5em; }
+  #scene { position: relative; display: inline-block; max-width: 100%; }
+  video, canvas { display: block; max-width: 100%; }
+  #calque { position: absolute; left: 0; top: 0; width: 100%; height: 100%; cursor: crosshair; }
+  .carte { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+  .res { font-family: ui-monospace, monospace; font-size: .9rem; white-space: pre-wrap; }
+  button { padding: 4px 10px; }
+  .onglets button.actif { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+</style>
+</head>
+<body>
+<h1>📷 Caméra : champ de vision (FOV) et détection de balle</h1>
+
+<div class="ligne">
+  <label>Caméra <select id="choixCam"></select></label>
+  <label>Résolution <select id="choixRes">
+    <option>640x480</option><option>640x360</option><option>320x240</option>
+    <option>800x600</option><option>1280x720</option><option>1280x960</option>
+  </select></label>
+  <button id="btnDemarrer">Démarrer</button>
+  <span id="etat"></span>
+</div>
+
+<div class="ligne onglets">
+  <button id="ongletFov" class="actif">1. Champ de vision</button>
+  <button id="ongletBalle">2. Balle</button>
+</div>
+
+<div id="scene">
+  <video id="video" playsinline muted></video>
+  <canvas id="calque"></canvas>
+</div>
+
+<div class="carte" id="panneauFov">
+  <b>Mesurer le champ de vision.</b> Caméra face à un mur, bien droite. Coller un ruban à mesurer à l'horizontale au milieu de l'image.
+  Cliquer sur <b>deux marques</b> du ruban (loin l'une de l'autre, de part et d'autre du centre), puis entrer les distances.
+  Recommencer avec le ruban à la verticale pour le champ vertical.
+  <div class="ligne">
+    <label>Caméra → mur (cm) <input id="distMur" type="number" value="100"></label>
+    <label>Entre les 2 marques (cm) <input id="ecart" type="number" value="50"></label>
+    <button id="btnEffacer">Effacer les points</button>
+  </div>
+  <div class="res" id="resFov">Cliquer deux points sur l'image.</div>
+  <p><b>Ou, plus simple :</b> mesurer au ruban ce que la caméra voit d'un bord à l'autre de l'image, sur le mur.</p>
+  <div class="ligne">
+    <label>Largeur visible (cm) <input id="largVis" type="number" value="72"></label>
+    <label>Hauteur visible (cm) <input id="hautVis" type="number" value="55"></label>
+    <label>Distance caméra → mur (cm) <input id="distVis" type="number" value="84"></label>
+  </div>
+  <div class="res" id="resVis"></div>
+</div>
+
+<div class="carte" id="panneauBalle" hidden>
+  <b>Trouver une balle par sa couleur</b> (balle de tennis par défaut). La zone retenue est en magenta.
+  <div class="ligne">
+    <label>Teinte min <input id="hMin" type="number" value="50"></label>
+    <label>max <input id="hMax" type="number" value="90"></label>
+    <label>Saturation min (%) <input id="sMin" type="number" value="45"></label>
+    <label>Luminosité min (%) <input id="vMin" type="number" value="35"></label>
+    <label>Diamètre réel (cm) <input id="diam" type="number" value="6.7" step="0.1"></label>
+  </div>
+  <div class="res" id="resBalle"></div>
+</div>
+
+<script>
+// Calibration du SDK FTC pour la Logitech C270 en 640x480 (fx = fy = 822,317 px).
+const FX_FTC_640 = 822.317;
+const $ = id => document.getElementById(id);
+const video = $('video'), calque = $('calque'), ctx = calque.getContext('2d');
+const petit = document.createElement('canvas'), pctx = petit.getContext('2d', { willReadFrequently: true });
+let mode = 'fov', points = [], fMesure = { x: null, y: null }, flux = null;
+window.mesures = {};   // lu par les outils de test
+
+async function listerCameras() {
+  try { (await navigator.mediaDevices.getUserMedia({ video: true })).getTracks().forEach(t => t.stop()); } catch (e) {}
+  const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  $('choixCam').innerHTML = cams.map(c => `<option value="${c.deviceId}">${c.label || 'caméra'}</option>`).join('');
+  const usb = cams.findIndex(c => /usb|c270|logitech/i.test(c.label));
+  if (usb >= 0) $('choixCam').selectedIndex = usb;
+}
+
+async function demarrer() {
+  if (flux) flux.getTracks().forEach(t => t.stop());
+  const [w, h] = $('choixRes').value.split('x').map(Number);
+  flux = await navigator.mediaDevices.getUserMedia({ video: {
+    deviceId: { exact: $('choixCam').value }, width: { exact: w }, height: { exact: h } } })
+    .catch(() => navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: $('choixCam').value }, width: w, height: h } }));
+  video.srcObject = flux; await video.play();
+  const s = flux.getVideoTracks()[0].getSettings();
+  calque.width = video.videoWidth; calque.height = video.videoHeight;
+  $('etat').textContent = `Reçu : ${video.videoWidth} × ${video.videoHeight} (${s.frameRate ? Math.round(s.frameRate) + ' img/s' : ''})`;
+  points = []; fMesure = { x: null, y: null };
+  window.mesures.resolution = [video.videoWidth, video.videoHeight];
+  majFov();
+}
+
+const deg = r => r * 180 / Math.PI;
+function fov(f, n) { return deg(2 * Math.atan(n / 2 / f)); }
+
+function majFov() {
+  const W = video.videoWidth, H = video.videoHeight;
+  if (!W) return;
+  let txt = '';
+  if (points.length === 2) {
+    const [a, b] = points, dx = Math.abs(b.x - a.x), dy = Math.abs(b.y - a.y);
+    const D = +$('distMur').value, S = +$('ecart').value;
+    const f = Math.hypot(dx, dy) * D / S;           // modèle sténopé : pixels = f × taille / distance
+    if (dx >= dy) fMesure.x = f; else fMesure.y = f;
+    txt += `Dernière mesure : ${Math.hypot(dx, dy).toFixed(0)} px pour ${S} cm à ${D} cm → f = ${f.toFixed(0)} px (${dx >= dy ? 'horizontale' : 'verticale'})\n\n`;
+  }
+  const fx = fMesure.x || fMesure.y, fy = fMesure.y || fMesure.x;
+  if (fx) {
+    txt += `MESURÉ (${W} × ${H}) :\n  horizontal ${fov(fx, W).toFixed(1)}°   vertical ${fov(fy, H).toFixed(1)}°   diagonal ${deg(2 * Math.atan(Math.hypot(W / fx, H / fy) / 2)).toFixed(1)}°\n`;
+    txt += `  ${fMesure.x && fMesure.y ? '' : '(une seule direction mesurée : on suppose des pixels carrés)\n'}`;
+  }
+  const fRef = FX_FTC_640 * W / 640;
+  txt += `\nRéférence SDK FTC (C270 calibrée en 640 × 480, mise à l'échelle) :\n  horizontal ${fov(fRef, W).toFixed(1)}°   vertical ${fov(fRef, H).toFixed(1)}°`;
+  txt += W / H > 1.5 ? '\n  ⚠️ En 16:9, la caméra peut recadrer le capteur : la référence 640 × 480 ne s\'applique pas telle quelle.' : '';
+  $('resFov').textContent = txt;
+  Object.assign(window.mesures, { fx: fMesure.x, fy: fMesure.y,
+    hfov: fx ? fov(fx, W) : null, vfov: fy ? fov(fy, H) : null, hfovFtc: fov(fRef, W), vfovFtc: fov(fRef, H) });
+}
+
+calque.addEventListener('click', e => {
+  if (mode !== 'fov') return;
+  const r = calque.getBoundingClientRect();
+  const p = { x: (e.clientX - r.left) * calque.width / r.width, y: (e.clientY - r.top) * calque.height / r.height };
+  points = points.length >= 2 ? [p] : [...points, p];
+  majFov();
+});
+
+function rgbVersHsv(r, g, b) {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, max ? d / max : 0, max / 255];
+}
+
+function chercherBalle() {
+  const W = video.videoWidth, H = video.videoHeight, k = Math.max(1, Math.round(W / 320));
+  const w = Math.floor(W / k), h = Math.floor(H / k);
+  petit.width = w; petit.height = h;
+  pctx.drawImage(video, 0, 0, w, h);
+  const px = pctx.getImageData(0, 0, w, h).data, masque = new Uint8Array(w * h);
+  const hMin = +$('hMin').value, hMax = +$('hMax').value, sMin = $('sMin').value / 100, vMin = $('vMin').value / 100;
+  for (let i = 0; i < w * h; i++) {
+    const [hh, s, v] = rgbVersHsv(px[4 * i], px[4 * i + 1], px[4 * i + 2]);
+    masque[i] = hh >= hMin && hh <= hMax && s >= sMin && v >= vMin ? 1 : 0;
+  }
+  // Plus grande tache (composantes connexes, 4 voisins).
+  const vu = new Int32Array(w * h).fill(-1); const taches = [];
+  for (let i = 0; i < w * h; i++) {
+    if (!masque[i] || vu[i] >= 0) continue;
+    const pile = [i]; vu[i] = i; let n = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, sx = 0, sy = 0; const pixels = [];
+    while (pile.length) {
+      const j = pile.pop(), x = j % w, y = (j / w) | 0; n++; sx += x; sy += y; pixels.push(j);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      for (const q of [j - 1, j + 1, j - w, j + w]) {
+        if (q < 0 || q >= w * h || vu[q] >= 0 || !masque[q]) continue;
+        if ((q === j - 1 && x === 0) || (q === j + 1 && x === w - 1)) continue;
+        vu[q] = i; pile.push(q);
+      }
+    }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1, rond = bw / bh, rempli = n / (bw * bh);
+    // Une balle : assez grande, à peu près aussi large que haute, et remplit ≈ π/4 de son cadre.
+    const balle = n * k * k >= 200 && rond > 0.6 && rond < 1.6 && rempli > 0.5;
+    taches.push({ n, x0, x1, y0, y1, cx: sx / n, cy: sy / n, pixels, balle, rond, rempli });
+  }
+  taches.sort((a, b) => b.n - a.n);
+  return { k, w, h, masque, taches };
+}
+
+function dessiner() {
+  const W = calque.width, H = calque.height;
+  ctx.clearRect(0, 0, W, H);
+  if (W) {
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+    if (mode === 'fov') {
+      ctx.fillStyle = '#ff2d55';
+      points.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(4, W / 160), 0, 7); ctx.fill(); });
+      if (points.length === 2) { ctx.strokeStyle = '#ff2d55'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[1].x, points[1].y); ctx.stroke(); }
+    } else if (video.readyState >= 2) {
+      const { k, w, taches } = chercherBalle();
+      const f = (fMesure.x || fMesure.y) || (window.mesures.visible && window.mesures.visible.fx * W / 640) || FX_FTC_640 * W / 640;
+      const balles = [];
+      taches.forEach(t => {
+        ctx.fillStyle = t.balle ? 'rgba(255,0,255,.45)' : 'rgba(255,140,0,.35)';
+        t.pixels.forEach(j => ctx.fillRect((j % w) * k, ((j / w) | 0) * k, k, k));
+        if (!t.balle) return;
+        // Diamètre : le plus grand côté du cadre (une balle à moitié dans l'ombre garde sa largeur).
+        const cx = (t.cx + .5) * k, cy = (t.cy + .5) * k, dpx = Math.max(t.x1 - t.x0 + 1, t.y1 - t.y0 + 1) * k;
+        const dist = f * +$('diam').value / dpx;
+        balles.push({ cx, cy, dpx, dist, angH: deg(Math.atan((cx - W / 2) / f)), angV: deg(Math.atan((H / 2 - cy) / f)) });
+      });
+      balles.sort((a, b) => a.dist - b.dist);
+      balles.forEach((b, i) => {
+        ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.cx, b.cy, b.dpx / 2, 0, 7); ctx.stroke();
+        ctx.fillStyle = '#00e5ff'; ctx.font = `bold ${Math.round(W / 32)}px system-ui`; ctx.fillText(String(i + 1), b.cx + b.dpx / 2 + 3, b.cy - b.dpx / 2);
+      });
+      $('resBalle').textContent = balles.length
+        ? balles.map((b, i) => `${i + 1}. distance ≈ ${b.dist.toFixed(0)} cm   diamètre ${b.dpx.toFixed(0)} px   angle horizontal ${b.angH.toFixed(1)}°   vertical ${b.angV.toFixed(1)}°`).join('\n') +
+          `\n(f = ${f.toFixed(0)} px. Magenta = balle retenue, orange = bonne couleur mais pas ronde : souvent deux balles qui se touchent.)`
+        : 'Pas de balle trouvée. Ajuster la teinte (balle de tennis ≈ 60 à 85) et la saturation.';
+      window.mesures.balles = balles;
+    }
+  }
+  requestAnimationFrame(dessiner);
+}
+
+function majVisible() {
+  const L = +$('largVis').value, Hc = +$('hautVis').value, D = +$('distVis').value, W = video.videoWidth || 640, H = video.videoHeight || 480;
+  const h = deg(2 * Math.atan(L / 2 / D)), v = deg(2 * Math.atan(Hc / 2 / D)), d = deg(2 * Math.atan(Math.hypot(L, Hc) / 2 / D));
+  const fx = (W / 2) / (L / 2 / D), fy = (H / 2) / (Hc / 2 / D);
+  $('resVis').textContent = `horizontal ${h.toFixed(1)}°   vertical ${v.toFixed(1)}°   diagonal ${d.toFixed(1)}°\n` +
+    `largeur / hauteur = ${(L / Hc).toFixed(2)} (image : ${(W / H).toFixed(2)})   fx ≈ ${fx.toFixed(0)} px, fy ≈ ${fy.toFixed(0)} px en ${W} × ${H}`;
+  Object.assign(window.mesures, { visible: { h, v, d, fx, fy } });
+}
+['largVis', 'hautVis', 'distVis'].forEach(id => $(id).oninput = majVisible);
+$('btnDemarrer').onclick = () => demarrer().catch(e => $('etat').textContent = '❌ ' + e.message);
+$('btnEffacer').onclick = () => { points = []; fMesure = { x: null, y: null }; majFov(); };
+$('choixRes').onchange = $('choixCam').onchange = () => flux && $('btnDemarrer').onclick();
+['distMur', 'ecart'].forEach(id => $(id).oninput = majFov);
+$('ongletFov').onclick = () => { mode = 'fov'; $('panneauFov').hidden = false; $('panneauBalle').hidden = true; $('ongletFov').classList.add('actif'); $('ongletBalle').classList.remove('actif'); };
+$('ongletBalle').onclick = () => { mode = 'balle'; $('panneauFov').hidden = true; $('panneauBalle').hidden = false; $('ongletBalle').classList.add('actif'); $('ongletFov').classList.remove('actif'); };
+listerCameras().then(() => $('btnDemarrer').onclick()).then(majVisible);
+if (location.hash === '#balle') $('ongletBalle').click();
+requestAnimationFrame(dessiner);
+</script>
+</body>
+</html>
