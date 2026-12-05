@@ -88,6 +88,11 @@ public final class Simulateur {
     carte.put("pousseur", pousseur);
     carte.put("imu", imu);
     carte.put("CAM", new WebcamSim("CAM"));   // la webcam, nommée comme sur DeDe
+    // Les noms de la configuration « 24698 2026-2027 » de DeDe, pour faire rouler ses programmes
+    // (Blocks → Download Java) sans les renommer. Mêmes moteurs que ci-dessus ; SERVO1 ne bouge rien.
+    String[] nomsDeDe = {"FRONT LEFT", "FRONT RIGHT", "BACK LEFT", "BACK RIGHT"};
+    for (int k = 0; k < 4; k++) carte.put(nomsDeDe[k], roues[k]);
+    carte.put("SERVO1", new ServoSim("SERVO1"));
     chercherOpModes();
   }
 

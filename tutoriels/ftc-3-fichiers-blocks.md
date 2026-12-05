@@ -153,6 +153,8 @@ L'**éditeur Blocks hors ligne** est le même que celui du Control Hub : mêmes 
 
 Le zip de DeDe (configuration « 24698 2026-2027 », 19 programmes) est rangé sur le Mac de Joris, dans `~/Documents/FTC-24698-sauvegarde/editeur-blocks-hors-ligne-2026-12-05/`. Il n'est pas dans ce dépôt : ce sont des fichiers du SDK de FIRST et le code des jeunes.
 
+**Essayer le programme dans le simulateur 3D** : **Download Java**, puis le lancer avec le Control Hub simulé. Voir [Un programme Blocks dans le simulateur](../labo-vr/ftc/README.md#un-programme-blocks-dans-le-simulateur).
+
 <details markdown="block">
 <summary>😕 Ça marche pas ?</summary>
 

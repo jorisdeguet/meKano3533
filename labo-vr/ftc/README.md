@@ -180,6 +180,24 @@ Pour essayer le programme de diagnostic de DeDe sans le recopier :
 
 Limites : une seule caméra (le changement A / B ne fait rien), pas de « Camera Stream », et `setLensIntrinsics` est ignoré.
 
+### Un programme Blocks dans le simulateur
+
+Le simulateur fait rouler du Java. Un programme Blocks y passe par sa traduction en Java :
+
+1. Dans l'éditeur Blocks (celui du robot ou l'éditeur hors ligne, voir [Fichiers Blocks](../../tutoriels/ftc-3-fichiers-blocks.md#coder-en-blocks-à-la-maison-sans-le-robot)) : ouvrir le programme, puis **Download Java**. On obtient un fichier comme `_2469820262027MECANUMMOD.java`. Garder ce nom : c'est celui de la classe.
+2. Mettre le fichier dans un dossier, par exemple `~/Documents/blocks-java/`.
+3. Lancer le Control Hub simulé avec ce dossier :
+
+```bash
+./labo-vr/ftc/code-sim/lancer.sh --code ~/Documents/blocks-java
+```
+
+4. Ouvrir le terrain, choisir le programme (il s'appelle « … (Blocks to Java) »), puis INIT et START. Le clavier ou la manette joue la manette 1.
+
+Le robot simulé connaît aussi les noms de la configuration de DeDe (`FRONT LEFT`, `FRONT RIGHT`, `BACK LEFT`, `BACK RIGHT`, `SERVO1`, `imu`, `CAM`) : ses programmes marchent sans les renommer. `SERVO1` ne bouge rien dans le sim.
+
+Essayé le 2026-12-05 avec « 24698 2026-2027 MECANUM MOD » : W avance, D glisse à droite, E tourne, et la télémétrie s'affiche. Un programme qui utilise un bloc absent du simulateur (capteur de couleur, son…) ne compile pas : le message d'erreur dit lequel.
+
 ### Manette PS5 (ou PS4) en USB
 
 Brancher la manette, puis appuyer sur un bouton : Chrome la voit comme une manette standard. Elle conduit le robot de la page comme une manette Xbox. Dans le code Java, les noms PlayStation existent aussi, comme dans le SDK : `gamepad1.cross` (= `a`), `circle` (= `b`), `square` (= `x`), `triangle` (= `y`), `options` (= `start`), `share` (= `back`), `touchpad`. Pas encore essayé avec une vraie manette PS5.
