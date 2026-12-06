@@ -70,6 +70,29 @@ Un `.blk` ressemble au `.java` équivalent, en beaucoup plus long : le test des 
 
 ---
 
+## Le plus simple : lire les tags, les afficher
+
+[`ftc/blocks/TagsTelemetrie.blk`](../ftc/blocks/TagsTelemetrie.blk) est le plus petit programme utile : une webcam, le détecteur de tags avec ses réglages par défaut, et la télémétrie. Une vingtaine de blocs. **Aucun moteur.** C'est une brique de départ, à copier et à agrandir.
+
+```text
+detecteurTags ← AprilTagProcessor.easyCreateWithDefaults
+portail       ← VisionPortal.easyCreateWithDefaults(webcam named CAM, detecteurTags)
+répéter jusqu'à STOP :
+    tagsVus ← detecteurTags.getDetections
+    télémétrie « Tags vus » = longueur de tagsVus
+    pour chaque tag de tagsVus :
+        si c'est un tag seul :
+            si le tag est connu (metadata) : « Tag 31 : 54 po, cap -6° »
+            sinon :                         « Tag 7 : inconnu, centre à x 320 px »
+    mettre à jour la télémétrie ; attendre 50 ms
+```
+
+- **Une seule webcam**, appelée `CAM` comme dans la configuration de DeDe. Le règlement n'en permet qu'une.
+- Les réglages par défaut connaissent **les tags du jeu** de la version du SDK, et donnent les distances **en pouces** (1 po = 2,54 cm). Un tag qui n'est pas dans cette liste est « inconnu » : on voit son ID et sa position dans l'image, pas sa distance. Pour nos tags imprimés à une autre taille, prendre la version complète ci-dessous.
+- Le chargement sur le Control Hub se fait comme pour la version complète : voir [Le charger sur le Control Hub](#le-charger-sur-le-control-hub).
+- Vérifié le 2026-12-06 dans l'éditeur Blocks hors ligne : 59 blocs chargés, aucun avertissement, et le Java produit est juste. **Pas encore essayé sur DeDe.**
+- Fabriqué par [`generer_tags_telemetrie_blk.py`](https://github.com/jorisdeguet/meKano3533/blob/main/ftc/blocks/generer_tags_telemetrie_blk.py).
+
 ## Le test des AprilTags en Blocks
 
 [`ftc/blocks/DiagnosticCameras.blk`](../ftc/blocks/DiagnosticCameras.blk) fait la même chose que `DiagnosticCameras.java` du [tutoriel 2](ftc-2-camera-apriltag.md), avec les blocs du SDK 12.

@@ -192,6 +192,18 @@ Pour revenir à la télémétrie : ⋮ → Camera Stream de nouveau.
 
 </details>
 
+### Une vraie vidéo, en continu ?
+
+Pas sur le Driver Hub. **Camera Stream** n'existe que pendant INIT, et c'est une photo qu'on rafraîchit en la touchant. Après START, il disparaît : pas d'image pendant un match.
+
+Pour régler la caméra à l'atelier, deux pistes :
+
+| Piste | Ce qu'il faut | Avec Blocks ou OnBot Java ? |
+|---|---|---|
+| Voir l'écran du Control Hub. L'application Robot Controller y affiche l'image de la caméra, en continu, avec les cadres des tags | `adb connect 192.168.43.1:5555`, puis `scrcpy`, sur le Wi-Fi du robot. Ou un écran sur le port HDMI du Control Hub | Oui, rien à changer dans le code. **À essayer sur DeDe** |
+| FTC Dashboard : la vidéo dans un navigateur, sur un ordinateur relié au Wi-Fi du robot | Ajouter la bibliothèque au projet, donc compiler avec Android Studio | Non |
+
+
 ## Étape 7 : vérifier la distance au ruban
 
 **Pourquoi** : la distance n'est juste que si la taille du tag est juste.
